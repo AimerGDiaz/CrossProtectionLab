@@ -1,0 +1,13 @@
+Exploratory one-way ANOVA on -Delta Delta Cq, followed by Tukey HSD 
+            Df Sum Sq Mean Sq F value Pr(>F)   
+Construct    3 243.33   81.11   44.05 0.0016 **
+Residuals    4   7.37    1.84                  
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+       diff        lwr       upr      p adj Comparison
+1  6.767457  1.2434780 12.291436 0.02543167   AS9-Mock
+2 11.867778  6.3437984 17.391757 0.00327728  Blue-Mock
+3 14.440250  8.9162710 19.964229 0.00154311 Green-Mock
+4  5.100320 -0.4236587 10.624300 0.06432117   Blue-AS9
+5  7.672793  2.1488139 13.196772 0.01639473  Green-AS9
+6  2.572473 -2.9515065  8.096452 0.35575628 Green-Blue

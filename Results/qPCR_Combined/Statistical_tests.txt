@@ -1,0 +1,20 @@
+Exploratory ANOVA on -Delta Cq, adjusted for Group; Tukey comparisons 
+Analysis of Variance Table
+
+Model 1: Relative_Expression ~ Group
+Model 2: Relative_Expression ~ Group + Construct
+  Res.Df      RSS Df Sum of Sq      F    Pr(>F)    
+1     14 16312709                                  
+2     11  3548109  3  12764601 13.191 0.0005787 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+ contrast       estimate       SE df t.ratio p.value
+ Mock - AS9      -2.5506 401.5939 11  -0.006  1.0000
+ Mock - Blue   -259.3618 401.5939 11  -0.646  0.9148
+ Mock - Green -2135.6339 401.5939 11  -5.318  0.0012
+ AS9 - Blue    -256.8112 401.5939 11  -0.639  0.9170
+ AS9 - Green  -2133.0833 401.5939 11  -5.312  0.0012
+ Blue - Green -1876.2721 401.5939 11  -4.672  0.0032
+
+Results are averaged over the levels of: Group 
+P value adjustment: tukey method for comparing a family of 4 estimates 

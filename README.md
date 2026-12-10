@@ -42,19 +42,16 @@ virus (**TuMV**) pathosystem.
 <div style="text-align: center;">
 
 <figure>
-
 <img src="TuMVCosntructs.png"
 style="width: 100%;
 height: auto">
 <figcaption style="margin-top: 10px;">
-
 <strong>Genome organization of the TuMV-GFP and TuMV-GFP-AS9
 constructs.</strong> Both constructs encode free GFP within the viral
 polyprotein. The AS9 construct (bottom) carries an HC-Pro substitution
 replacing EDR with AAA, while retaining the overall genome organization
 of TuMV-GFP (top).
 </figcaption>
-
 </figure>
 
 <a name="Polyprotein"></a>
@@ -92,44 +89,38 @@ associated with a subsequent TuGFP challenge?** Comparing sequential
 infection with each construct alone will distinguish the growth cost of
 the candidate protector from the outcome of the challenge treatment.
 
-| Treatment | Purpose |
-|:---|:---|
-| Non-viral free GFP | Control for agroinfiltration and reporter expression |
-| TuGFP | Disease reference without prior AS9 infection |
-| AS9 | Growth and disease effects of the candidate protector alone |
-| AS9 followed by TuGFP | Test of protection against the subsequent challenge |
+| Treatment             | Purpose                                                     |
+|:----------------------|:------------------------------------------------------------|
+| Non-viral free GFP    | Control for agroinfiltration and reporter expression        |
+| TuGFP                 | Disease reference without prior AS9 infection               |
+| AS9                   | Growth and disease effects of the candidate protector alone |
+| AS9 followed by TuGFP | Test of protection against the subsequent challenge         |
 
 ## Representative plants under normal light
 
 <figure>
-
 <img src="Data2026/RepresentativePlants.jpg" alt="Representative plants under normal light, from left to right: orange-tagged Mock, green-tagged, pink-tagged AS9, and blue-tagged plants." width="100%">
 <figcaption>
-
 <strong>Normal-light overview of the treatments.</strong> From left to
 right: Mock (orange tag), Green (green tag), AS9 (pink tag), and Blue
 (blue tag). The two colour-coded challenge treatments are visibly
 smaller in this representative photograph.
 </figcaption>
-
 </figure>
 
 ## UV overview and blue- and green-tagged plants
 
 <figure>
-
 <img src="Data2026/RepresentativePlantsUV.jpg" alt="UV overview with Mock and AS9 plants above and green- and blue-tagged plants below." width="75%">
 <figcaption>
-
 <strong>The treatments under UV illumination.</strong> Mock and AS9 are
 shown above; the green-tagged plant is at the lower left and the
 blue-tagged plant at the lower right.
 </figcaption>
-
 </figure>
 
-| Blue-tagged plant under UV | Green-tagged plant under UV |
-|:--:|:--:|
+|                                                                Blue-tagged plant under UV                                                                 |                                                                       Green-tagged plant under UV                                                                       |
+|:---------------------------------------------------------------------------------------------------------------------------------------------------------:|:-----------------------------------------------------------------------------------------------------------------------------------------------------------------------:|
 | <img src="Data2026/Blue.jpg" alt="UV close-up of the blue-tagged plant, with patchy green fluorescence on leaves against a red background." width="100%"> | <img src="Data2026/Green.jpg" alt="UV close-up of the green-tagged plant, with green fluorescence in younger tissue and a predominantly red larger leaf." width="100%"> |
 
 These close-ups focus on the leaf fluorescence of the blue- and
@@ -237,8 +228,8 @@ knitr::kable(fw_diagnostics_display, digits = 4, row.names = TRUE)
 | Log           |    0.9355 | 0.000144  |   0.7138 | 0.546    |
 
 Log transformation removes the detected variance difference (Levene p =
-0.546), but residuals still depart from normality (Shapiro–Wilk p =
-0.000144). The non-parametric comparisons are retained below.
+0.546 ), but residuals still depart from normality (Shapiro–Wilk p =
+0.000144
 
 ## Kruskal–Wallis and Dunn post-hoc comparisons
 
@@ -350,149 +341,343 @@ their own y-axis ranges. Small sample sizes (3–5 plants per construct
 per group) limit precision and power; absence of significance does not
 imply absence of an effect.
 
-### Group 0 — Teachers
+# Combined RT-qPCR analysis of Group 6 and KTL
 
-| Construct | n_plants |  Mean |    SD | Median |   IQR | Letters |
-|:----------|---------:|------:|------:|-------:|------:|:--------|
-| Mock      |        4 | 1.000 | 1.033 |  0.676 | 1.069 | a       |
-| AS9       |        4 | 0.681 | 0.237 |  0.790 | 0.141 | a       |
-| Blue      |        4 | 0.130 | 0.058 |  0.153 | 0.039 | ab      |
-| Green     |        4 | 0.052 | 0.017 |  0.048 | 0.016 | b       |
+## Technical replicate checks and PP2A normalization
 
-Relative fresh weight and Dunn–Holm letters.
+The analysis combines `Data2026/qPCR/group6_ReInterpreted.csv` and
+`Data2026/qPCR/KTL_qPCR.csv`. Technical wells are averaged within each
+Group × Treatment × Biological sample × Target combination before
+pairing TuMV CP with PP2A. Sample numbers are unique within each group
+and treatment; identical numbers across groups are not treated as the
+same plant.
 
-| group1 | group2 |  n1 |  n2 | statistic | p       | p.adj  |
-|:-------|:-------|----:|----:|----------:|:--------|:-------|
-| Mock   | AS9    |   4 |   4 |    -0.149 | 0.88184 | 0.8818 |
-| Mock   | Blue   |   4 |   4 |    -2.044 | 0.04098 | 0.1639 |
-| Mock   | Green  |   4 |   4 |    -2.861 | 0.00422 | 0.0253 |
-| AS9    | Blue   |   4 |   4 |    -1.895 | 0.05809 | 0.1743 |
-| AS9    | Green  |   4 |   4 |    -2.713 | 0.00668 | 0.0334 |
-| Blue   | Green  |   4 |   4 |    -0.817 | 0.41366 | 0.8273 |
+ΔCq = mean Cq(CP) − mean Cq(PP2A). Relative expression = 2^−ΔCq, and
+log2(relative expression) = −ΔCq. PP2A is the reference gene; no
+treatment calibrator is used. This calculation assumes comparable
+amplification efficiencies close to 100%; the export does not establish
+those efficiencies. See the [MIQE guidance on qPCR
+normalization](https://academic.oup.com/clinchem/article/71/6/634/8119148).
 
-Two-sided Dunn comparisons with Holm adjustment.
+Each treatment has two biological samples from each group (four
+combined). Missing Cq values are recorded as non-detections, with no
+numerical imputation. A mean based on one detected well is flagged; only
+samples with at least one detected CP and PP2A well enter the normalized
+analysis; excluded samples are saved in
+`Results/qPCR_Combined/qpcr_excluded.csv`. Technical ranges above 1 Cq
+are flagged for review rather than automatically removed. KTL includes
+several such pairs and several single detected wells, so its
+contribution requires assay-quality review. Group 6 AS9 sample 2 has one
+CP well. Missing Group 6 Green PP2A sample labels are explicitly
+interpreted from the plate layout: B01/B02 = sample 1 and B03/B04 =
+sample 2, paired with F01/F02 and F03/F04. This interpretation needs
+confirmation from the sample sheet.
 
-<img src="Figures/Relative_Fresh_Weight_Group_0.png" alt="Group 0 — Teachers: relative fresh weight with Dunn–Holm significance letters" width="100%">
+Group 6 CP NTC amplifies at Cq 30.62; KTL NTCs have no reported Cq. Mock
+amplification, especially near the NTC signal, cannot establish genuine
+viral RNA without melt-curve and contamination checks. NTCs are excluded
+from normalization and treatment tests. Mock remains in the QC tables
+and in the statistical comparison family but is excluded from the
+expression visualizations. Blue and Green remain colour labels pending
+confirmation of the challenge-treatment identities.
 
-### Group 1 — KLT
+``` r
+# Run from repository root. Biological samples, not wells, are replicates.
+read_qpcr <- function(path, group) {
+  x <- read.csv(path, check.names = FALSE, fileEncoding = "UTF-8-BOM",
+                na.strings = c("", "N/A", "NaN"))
+  treatment <- if ("Treatment" %in% names(x)) "Treatment" else "Biological Set Name"
+  x$Construct <- trimws(x[[treatment]])
+  x <- x[!is.na(x$Well) & nzchar(x$Well) & !is.na(x$Construct), ]
+  x$Replicate <- as.character(x$Sample)
+  if (group == "Group6") {
+    # Explicit interpretation of missing Green PP2A sample labels.
+    green <- x$Construct == "Green" & x$Target == "PP2A"
+    x$Replicate[green & x$Well %in% c("B01", "B02")] <- "1"
+    x$Replicate[green & x$Well %in% c("B03", "B04")] <- "2"
+  }
+  data.frame(Group = group, Well = x$Well, Construct = x$Construct,
+             Replicate = x$Replicate, Target = x$Target,
+             Cq = as.numeric(x$Cq))
+}
+qpcr_raw <- rbind(
+  read_qpcr("Data2026/qPCR/group6_ReInterpreted.csv", "Group6"),
+  read_qpcr("Data2026/qPCR/KTL_qPCR.csv", "KTL"))
+qpcr_ntc <- subset(qpcr_raw, Construct == "NTC")
+qpcr_wells <- subset(qpcr_raw, Construct != "NTC")
+stopifnot(all(qpcr_wells$Construct %in% c("Mock", "AS9", "Blue", "Green")),
+          all(qpcr_wells$Target %in% c("PP2A", "TuMV CP")),
+          all(qpcr_wells$Replicate %in% c("1", "2")))
+qpcr_qc <- do.call(rbind, lapply(split(qpcr_wells,
+  interaction(qpcr_wells$Group, qpcr_wells$Construct,
+              qpcr_wells$Replicate, qpcr_wells$Target, drop = TRUE)), function(x) {
+    values <- x$Cq[is.finite(x$Cq)]
+    data.frame(Group = x$Group[1], Construct = x$Construct[1],
+      Replicate = x$Replicate[1], Target = x$Target[1],
+      n_wells = nrow(x), n_detected = length(values),
+      Mean_Cq = if (length(values)) mean(values) else NA_real_,
+      SD_Cq = sd(values),
+      Range_Cq = if (length(values)) diff(range(values)) else NA_real_,
+      QC = if (!length(values)) "No detected Cq" else if (length(values) == 1)
+        "Single detected well" else if (diff(range(values)) > 1)
+        "Technical range > 1 Cq: review" else "")
+  }))
+rownames(qpcr_qc) <- NULL
+qpcr_data <- merge(subset(qpcr_qc, Target == "TuMV CP"),
+  subset(qpcr_qc, Target == "PP2A"),
+  by = c("Group", "Construct", "Replicate"), suffixes = c("_CP", "_PP2A"))
+# Retain incomplete sample records for QC, but do not impute reference Cq.
+qpcr_excluded <- subset(qpcr_data,
+  !is.finite(Mean_Cq_CP) | !is.finite(Mean_Cq_PP2A))
+qpcr_excluded$Reason <- ifelse(!is.finite(qpcr_excluded$Mean_Cq_PP2A),
+  "No detected PP2A Cq; cannot normalize", "No detected CP Cq; cannot normalize")
+qpcr_data <- subset(qpcr_data, is.finite(Mean_Cq_CP) & is.finite(Mean_Cq_PP2A))
+stopifnot(nrow(qpcr_data) == 16,
+          !anyDuplicated(qpcr_data[c("Group", "Construct", "Replicate")]),
+          all(is.finite(qpcr_data$Mean_Cq_CP)),
+          all(is.finite(qpcr_data$Mean_Cq_PP2A)))
+qpcr_data$Construct <- factor(qpcr_data$Construct,
+                              levels = c("Mock", "AS9", "Blue", "Green"))
+qpcr_data$Group <- factor(qpcr_data$Group)
+qpcr_data$Delta_Cq <- qpcr_data$Mean_Cq_CP - qpcr_data$Mean_Cq_PP2A
+qpcr_data$Relative_Expression <- 2^(-qpcr_data$Delta_Cq)
+qpcr_data$Log2_Expression <- -qpcr_data$Delta_Cq
 
-| Construct | n_plants |  Mean |    SD | Median |   IQR | Letters |
-|:----------|---------:|------:|------:|-------:|------:|:--------|
-| Mock      |        4 | 1.000 | 0.214 |  1.084 | 0.120 | a       |
-| AS9       |        4 | 0.344 | 0.050 |  0.329 | 0.046 | ab      |
-| Blue      |        5 | 0.119 | 0.033 |  0.125 | 0.016 | b       |
-| Green     |        3 | 0.034 | 0.005 |  0.031 | 0.004 | b       |
+# Diagnose models with Group as a block before treatment inference.
+qpcr_models <- list(
+  PP2A_Cq = lm(Mean_Cq_PP2A ~ Group + Construct, data = qpcr_data),
+  Relative_expression = lm(Relative_Expression ~ Group + Construct, data = qpcr_data),
+  Log2_expression = lm(Log2_Expression ~ Group + Construct, data = qpcr_data))
+qpcr_diagnostics <- do.call(rbind, lapply(names(qpcr_models), function(name) {
+  model <- qpcr_models[[name]]
+  normality <- shapiro.test(residuals(model))
+  variance <- car::leveneTest(residuals(model), qpcr_data$Construct, center = median)
+  data.frame(Scale = name, Shapiro_W = unname(normality$statistic),
+    Shapiro_p = normality$p.value, Levene_F = variance[1, "F value"],
+    Levene_p = variance[1, "Pr(>F)"])
+}))
+#qpcr_model <- qpcr_models$Log2_expression
+qpcr_model <- qpcr_models$Relative_expression
+qpcr_check <- subset(qpcr_diagnostics, Scale == "Relative_expression")
+qpcr_anova <- NULL
+#if (qpcr_check$Levene_p >= 0.05 & qpcr_check$Shapiro_p >= 0.05) {  
+if (qpcr_check$Levene_p >= 0.05) {
+  qpcr_method <- "Exploratory ANOVA on -Delta Cq, adjusted for Group; Tukey comparisons"
+  qpcr_anova <- anova(update(qpcr_model, . ~ Group), qpcr_model)
+  qpcr_test <- qpcr_anova
+  qpcr_emmeans <- emmeans::emmeans(qpcr_model, ~ Construct)
+  qpcr_posthoc <- as.data.frame(emmeans::contrast(qpcr_emmeans, "pairwise",
+                                                adjust = "tukey"))
+} else {
+  # Rank-based group-adjusted alternative: stratified permutation, preserving
+  # the treatment allocation counts within each Group. Assumes exchangeability
+  # under the null; not a remedy for failed assay QC or dependent samples.
+  qpcr_method <- "Exploratory within-Group permutation tests; Holm pairwise adjustment"
+  set.seed(2026)
+  qpcr_test <- coin::independence_test(Log2_Expression ~ Construct | Group,
+    data = qpcr_data, distribution = coin::approximate(nresample = 9999))
+  pairs <- combn(levels(qpcr_data$Construct), 2, simplify = FALSE)
+  set.seed(2026)
+  qpcr_posthoc <- do.call(rbind, lapply(pairs, function(pair) {
+    d <- droplevels(subset(qpcr_data, Construct %in% pair))
+    test <- coin::independence_test(Log2_Expression ~ Construct | Group,
+      data = d, distribution = coin::approximate(nresample = 9999))
+    data.frame(contrast = paste(pair, collapse = " - "),
+               p.value = coin::pvalue(test))
+  }))
+  qpcr_posthoc$p.value <- p.adjust(qpcr_posthoc$p.value, method = "holm")
+}
+# All six comparisons (including Mock) define a single adjustment family.
+qpcr_letters <- multcompView::multcompLetters(setNames(qpcr_posthoc$p.value,
+  gsub(" - ", "-", qpcr_posthoc$contrast, fixed = TRUE)))$Letters
+qpcr_summary <- do.call(rbind, lapply(levels(qpcr_data$Construct), function(treatment) {
+  values <- subset(qpcr_data, Construct == treatment)$Log2_Expression
+  data.frame(Construct = treatment, n_biological = length(values),
+    Mean_log2_expression = mean(values), SD_log2_expression = sd(values),
+    Geometric_mean_expression = 2^mean(values), Letters = unname(qpcr_letters[treatment]))
+}))
 
-Relative fresh weight and Dunn–Holm letters.
+dir.create("Results/qPCR_Combined", recursive = TRUE, showWarnings = FALSE)
+for (item in c("qpcr_qc", "qpcr_ntc", "qpcr_excluded", "qpcr_data", "qpcr_diagnostics",
+               "qpcr_posthoc", "qpcr_summary")) {
+  write.csv(get(item), paste0("Results/qPCR_Combined/", item, ".csv"), row.names = FALSE)
+}
+capture.output(cat(qpcr_method, "\n"), print(qpcr_test), print(qpcr_posthoc),
+               file = "Results/qPCR_Combined/Statistical_tests.txt")
 
-| group1 | group2 |  n1 |  n2 | statistic | p        | p.adj   |
-|:-------|:-------|----:|----:|----------:|:---------|:--------|
-| Mock   | AS9    |   4 |   4 |    -1.189 | 0.234419 | 0.47558 |
-| Mock   | Blue   |   4 |   5 |    -2.663 | 0.007735 | 0.03868 |
-| Mock   | Green  |   4 |   3 |    -3.440 | 0.000581 | 0.00349 |
-| AS9    | Blue   |   4 |   5 |    -1.410 | 0.158527 | 0.47558 |
-| AS9    | Green  |   4 |   3 |    -2.339 | 0.019320 | 0.07728 |
-| Blue   | Green  |   5 |   3 |    -1.151 | 0.249611 | 0.47558 |
 
-Two-sided Dunn comparisons with Holm adjustment.
+# Visualize PP2A-normalized relative expression on the log2 scale.
+qpcr_relative_summary <- do.call(rbind, lapply(levels(qpcr_data$Construct), function(treatment) {
+  values <- subset(qpcr_data, Construct == treatment)$Log2_Expression
+  data.frame(Construct = treatment, Mean = mean(values), SD = sd(values),
+    Letters = unname(qpcr_letters[treatment]),
+    label_y = max(max(values), mean(values) + sd(values)))
+}))
+qpcr_relative_summary$label_y <- qpcr_relative_summary$label_y +
+  0.06 * diff(range(qpcr_data$Log2_Expression))
+qpcr_relative_plot <- ggplot2::ggplot(qpcr_data,
+  ggplot2::aes(Construct, Log2_Expression, fill = Construct)) +
+  ggplot2::stat_summary(fun = mean, geom = "bar", width = 0.7) +
+  ggplot2::stat_summary(fun.data = ggpubr::mean_sd, geom = "errorbar", width = 0.2) +
+  ggplot2::geom_point(ggplot2::aes(shape = Group),
+    position = ggplot2::position_jitter(width = 0.08, height = 0, seed = 2026), size = 3) +
+  ggplot2::geom_text(data = qpcr_relative_summary,
+    ggplot2::aes(Construct, label_y, label = Letters), inherit.aes = FALSE, size = 6) +
+  ggplot2::scale_fill_manual(values = c("Mock" = "#FA9EB4",AS9 = "#fecf92", Blue = "#336B87", Green = "#768966")) +
+  ggplot2::scale_y_continuous(expand = ggplot2::expansion(mult = c(0.05, 0.15))) +
+  ggplot2::theme_bw(base_size = 16) + ggplot2::guides(fill = "none") +
+  ggplot2::labs(title = "PP2A-normalized TuMV CP expression",
+    subtitle = "Group 6 and KTL; mean +/- SD",
+    x = NULL, y = "log2(relative expression) = -Delta Cq")
+# Letters retain the currently configured group-adjusted ANOVA and Tukey comparisons.
+ggplot2::ggsave("Figures/qPCR_Combined_RelativeExpression.png", qpcr_relative_plot,
+                width = 8, height = 6, dpi = 300)
+ggplot2::ggsave("Figures/qPCR_Combined_RelativeExpression.pdf", qpcr_relative_plot,
+                width = 8, height = 6)
+write.csv(qpcr_relative_summary, "Results/qPCR_Combined/Relative_expression_summary.csv",
+          row.names = FALSE)
+png("Figures/qPCR_Combined_Diagnostics.png", width = 1800, height = 1800, res = 180)
+par(mfrow = c(3, 2), mar = c(4, 4, 3, 1))
+for (name in names(qpcr_models)) {
+  model <- qpcr_models[[name]]
+  qqnorm(residuals(model), main = paste(name, "Q-Q")); qqline(residuals(model))
+  plot(fitted(model), residuals(model), xlab = "Fitted value", ylab = "Residual",
+       main = paste(name, "residuals")); abline(h = 0, lty = 2)
+}
+dev.off()
+print(qpcr_diagnostics)
+cat(qpcr_method, "\n")
+print(qpcr_test)
+print(qpcr_posthoc)
+print(qpcr_summary)
+```
 
-<img src="Figures/Relative_Fresh_Weight_Group_1.png" alt="Group 1 — KLT: relative fresh weight with Dunn–Holm significance letters" width="100%">
+## Normality and variance checks before ANOVA
 
-### Group 2 — WDF
+Models include Group as a block: response ~ Group + Construct.
+Shapiro–Wilk tests assess model residual normality on the original
+relative-expression and log2(relative-expression) scales. Median-centred
+Levene tests assess residual variance differences among treatments;
+there are four samples per treatment. PP2A Cq is also inspected as a
+reference-gene diagnostic. These tests have limited power and do not
+establish reference-gene stability, sample independence or assay
+validity. [ANOVA assumption
+checks](https://www.itl.nist.gov/div898/handbook/pri/section2/pri245.htm)
+also require inspection of the residual plots.
 
-| Construct | n_plants |  Mean |    SD | Median |   IQR | Letters |
-|:----------|---------:|------:|------:|-------:|------:|:--------|
-| Mock      |        4 | 1.000 | 0.286 |  0.944 | 0.230 | ab      |
-| AS9       |        4 | 1.196 | 0.279 |  1.101 | 0.300 | a       |
-| Blue      |        5 | 0.458 | 0.421 |  0.266 | 0.056 | ab      |
-| Green     |        4 | 0.054 | 0.023 |  0.044 | 0.018 | b       |
+``` r
+knitr::kable(qpcr_diagnostics, digits = 4,
+  caption = "Group-adjusted residual normality and variance checks.")
+```
 
-Relative fresh weight and Dunn–Holm letters.
+| Scale               | Shapiro_W | Shapiro_p | Levene_F | Levene_p |
+|:--------------------|----------:|----------:|---------:|---------:|
+| PP2A_Cq             |    0.9538 |    0.5513 |   6.8068 |   0.0062 |
+| Relative_expression |    0.7752 |    0.0013 |   2.1477 |   0.1474 |
+| Log2_expression     |    0.9747 |    0.9080 |   1.8994 |   0.1836 |
 
-| group1 | group2 |  n1 |  n2 | statistic | p       | p.adj   |
-|:-------|:-------|----:|----:|----------:|:--------|:--------|
-| Mock   | AS9    |   4 |   4 |     0.701 | 0.48357 | 0.65934 |
-| Mock   | Blue   |   4 |   5 |    -0.975 | 0.32967 | 0.65934 |
-| Mock   | Green  |   4 |   4 |    -2.522 | 0.01167 | 0.05834 |
-| AS9    | Blue   |   4 |   5 |    -1.713 | 0.08667 | 0.34667 |
-| AS9    | Green  |   4 |   4 |    -3.223 | 0.00127 | 0.00762 |
-| Blue   | Green  |   5 |   4 |    -1.684 | 0.09224 | 0.34667 |
+Group-adjusted residual normality and variance checks.
 
-Two-sided Dunn comparisons with Holm adjustment.
+<!--<img src="Figures/qPCR_Combined_Diagnostics.png" alt="Residual Q-Q and fitted-value diagnostics for the combined Group 6 and KTL models" width="100%"> -->
 
-<img src="Figures/Relative_Fresh_Weight_Group_2.png" alt="Group 2 — WDF: relative fresh weight with Dunn–Holm significance letters" width="100%">
+## Group-adjusted comparisons and significance letters
 
-### Group 3 — JS
+Inference uses log2(relative expression) = −ΔCq. The normality and
+variance checks below are applied to the PP2A-normalized expression data
+before selecting a test; no treatment calibrator is involved. If
+Shapiro–Wilk and Levene p-values are both at least 0.05, treatment
+effects are tested by comparing the Group-only model with Group +
+Construct, followed by Tukey-adjusted estimated marginal mean
+comparisons. Otherwise, the code reports a within-Group permutation test
+and Holm-adjusted pairwise permutation tests; this alternative requires
+exchangeability within groups under the null. The additive ANOVA assumes
+a common treatment effect across groups and does not model a Group ×
+Construct interaction. All results remain exploratory pending
+confirmation of independent biological samples, the Green reference-well
+pairing and assay QC.
 
-| Construct | n_plants |  Mean |    SD | Median |   IQR | Letters |
-|:----------|---------:|------:|------:|-------:|------:|:--------|
-| Mock      |        4 | 1.000 | 0.383 |  0.944 | 0.471 | a       |
-| AS9       |        4 | 0.804 | 0.337 |  0.720 | 0.402 | a       |
-| Blue      |        5 | 0.197 | 0.040 |  0.198 | 0.037 | ab      |
-| Green     |        3 | 0.041 | 0.008 |  0.037 | 0.007 | b       |
+``` r
+cat(qpcr_method, "\n")
+```
 
-Relative fresh weight and Dunn–Holm letters.
+    ## Exploratory ANOVA on -Delta Cq, adjusted for Group; Tukey comparisons
 
-| group1 | group2 |  n1 |  n2 | statistic | p       | p.adj  |
-|:-------|:-------|----:|----:|----------:|:--------|:-------|
-| Mock   | AS9    |   4 |   4 |    -0.446 | 0.65567 | 0.6557 |
-| Mock   | Blue   |   4 |   5 |    -2.272 | 0.02310 | 0.0924 |
-| Mock   | Green  |   4 |   3 |    -3.096 | 0.00196 | 0.0118 |
-| AS9    | Blue   |   4 |   5 |    -1.802 | 0.07159 | 0.2148 |
-| AS9    | Green  |   4 |   3 |    -2.683 | 0.00729 | 0.0364 |
-| Blue   | Green  |   5 |   3 |    -1.151 | 0.24961 | 0.4992 |
+``` r
+print(qpcr_test)
+```
 
-Two-sided Dunn comparisons with Holm adjustment.
+    ## Analysis of Variance Table
+    ## 
+    ## Model 1: Relative_Expression ~ Group
+    ## Model 2: Relative_Expression ~ Group + Construct
+    ##   Res.Df      RSS Df Sum of Sq      F    Pr(>F)    
+    ## 1     14 16312709                                  
+    ## 2     11  3548109  3  12764601 13.191 0.0005787 ***
+    ## ---
+    ## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 
-<img src="Figures/Relative_Fresh_Weight_Group_3.png" alt="Group 3 — JS: relative fresh weight with Dunn–Holm significance letters" width="100%">
+``` r
+knitr::kable(qpcr_posthoc, digits = 4,
+  caption = "All six adjusted comparisons, including Mock.")
+```
 
-### Group 4 — ER
+| contrast     |   estimate |       SE |  df | t.ratio | p.value |
+|:-------------|-----------:|---------:|----:|--------:|--------:|
+| Mock - AS9   |    -2.5506 | 401.5939 |  11 | -0.0064 |  1.0000 |
+| Mock - Blue  |  -259.3618 | 401.5939 |  11 | -0.6458 |  0.9148 |
+| Mock - Green | -2135.6339 | 401.5939 |  11 | -5.3179 |  0.0012 |
+| AS9 - Blue   |  -256.8112 | 401.5939 |  11 | -0.6395 |  0.9170 |
+| AS9 - Green  | -2133.0833 | 401.5939 |  11 | -5.3115 |  0.0012 |
+| Blue - Green | -1876.2721 | 401.5939 |  11 | -4.6721 |  0.0032 |
 
-| Construct | n_plants |  Mean |    SD | Median |   IQR | Letters |
-|:----------|---------:|------:|------:|-------:|------:|:--------|
-| Mock      |        4 | 1.000 | 0.181 |  1.064 | 0.107 | ab      |
-| AS9       |        4 | 1.240 | 0.270 |  1.131 | 0.214 | a       |
-| Blue      |        4 | 0.222 | 0.125 |  0.179 | 0.082 | ab      |
-| Green     |        3 | 0.094 | 0.021 |  0.086 | 0.019 | b       |
+All six adjusted comparisons, including Mock.
 
-Relative fresh weight and Dunn–Holm letters.
+``` r
+knitr::kable(qpcr_summary, digits = 3,
+  caption = "Pooled descriptive statistics and significance letters.")
+```
 
-| group1 | group2 |  n1 |  n2 | statistic | p       | p.adj  |
-|:-------|:-------|----:|----:|----------:|:--------|:-------|
-| Mock   | AS9    |   4 |   4 |     0.712 | 0.47637 | 0.6101 |
-| Mock   | Blue   |   4 |   4 |    -1.543 | 0.12283 | 0.3685 |
-| Mock   | Green  |   4 |   3 |    -2.454 | 0.01412 | 0.0706 |
-| AS9    | Blue   |   4 |   4 |    -2.255 | 0.02412 | 0.0965 |
-| AS9    | Green  |   4 |   3 |    -3.113 | 0.00185 | 0.0111 |
-| Blue   | Green  |   4 |   3 |    -1.026 | 0.30507 | 0.6101 |
+| Construct | n_biological | Mean_log2_expression | SD_log2_expression | Geometric_mean_expression | Letters |
+|:----------|-------------:|---------------------:|-------------------:|--------------------------:|:--------|
+| Mock      |            4 |               -1.041 |              3.583 |                     0.486 | a       |
+| AS9       |            4 |                1.608 |              1.715 |                     3.048 | a       |
+| Blue      |            4 |                7.452 |              1.829 |                   175.052 | a       |
+| Green     |            4 |               10.942 |              0.651 |                  1966.786 | b       |
 
-Two-sided Dunn comparisons with Holm adjustment.
+Pooled descriptive statistics and significance letters.
 
-<img src="Figures/Relative_Fresh_Weight_Group_4.png" alt="Group 4 — ER: relative fresh weight with Dunn–Holm significance letters" width="100%">
+### Relative expression normalized to PP2A
 
-### Group 5 — MSG
+<img src="Figures/qPCR_Combined_RelativeExpression.png" alt="Log2 PP2A-normalized TuMV CP relative expression, with significance letters and individual Group 6 and KTL samples" width="100%">
 
-| Construct | n_plants |  Mean |    SD | Median |   IQR | Letters |
-|:----------|---------:|------:|------:|-------:|------:|:--------|
-| Mock      |        4 | 1.000 | 0.203 |  1.038 | 0.145 | a       |
-| AS9       |        4 | 0.640 | 0.072 |  0.644 | 0.088 | ab      |
-| Blue      |        5 | 0.169 | 0.060 |  0.164 | 0.038 | b       |
-| Green     |        3 | 0.072 | 0.037 |  0.057 | 0.035 | b       |
+Relative expression = 2^−ΔCq, where ΔCq = mean Cq(CP) − mean Cq(PP2A).
+Bars show mean ± SD of log2(relative expression) = −ΔCq; each point is
+one biological sample, with shape identifying Group 6 or KTL. The
+significance letters retain the currently configured group-adjusted
+analysis of untransformed relative expression; only the plotted values
+are log2-transformed. Treatments sharing a letter have no statistically
+detected difference at adjusted p \< 0.05; shared letters do not
+establish equivalence. All six treatment pairs, including Mock, form the
+adjustment family, with the treatment selection shown in the plot.
 
-Relative fresh weight and Dunn–Holm letters.
+``` r
+knitr::kable(qpcr_relative_summary[, c("Construct", "Mean", "SD", "Letters")],
+  digits = 3, caption = "Log2 relative expression (-Delta Cq): mean and SD.")
+```
 
-| group1 | group2 |  n1 |  n2 | statistic | p       | p.adj   |
-|:-------|:-------|----:|----:|----------:|:--------|:--------|
-| Mock   | AS9    |   4 |   4 |    -1.115 | 0.26496 | 0.52993 |
-| Mock   | Blue   |   4 |   5 |    -2.687 | 0.00721 | 0.03606 |
-| Mock   | Green  |   4 |   3 |    -3.314 | 0.00092 | 0.00552 |
-| AS9    | Blue   |   4 |   5 |    -1.512 | 0.13056 | 0.39169 |
-| AS9    | Green  |   4 |   3 |    -2.282 | 0.02249 | 0.08997 |
-| Blue   | Green  |   5 |   3 |    -0.998 | 0.31838 | 0.52993 |
+| Construct |   Mean |    SD | Letters |
+|:----------|-------:|------:|:--------|
+| Mock      | -1.041 | 3.583 | a       |
+| AS9       |  1.608 | 1.715 | a       |
+| Blue      |  7.452 | 1.829 | a       |
+| Green     | 10.942 | 0.651 | b       |
 
-Two-sided Dunn comparisons with Holm adjustment.
+Log2 relative expression (-Delta Cq): mean and SD.
 
-<img src="Figures/Relative_Fresh_Weight_Group_5.png" alt="Group 5 — MSG: relative fresh weight with Dunn–Holm significance letters" width="100%">
+CP measurements capture total TuMV RNA and cannot distinguish AS9 from
+TuGFP. The colour-labelled comparisons alone therefore do not establish
+cross-protection. Combined tables and statistical output are saved in
+`Results/qPCR_Combined/`.
 
 # References
 
