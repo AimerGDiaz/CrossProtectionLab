@@ -3,12 +3,13 @@ title: "Viral cross-protection and the growth-defense trade-off in *Nicotiana be
 output: github_document
 bibliography: References.bib
 link-citations: true
-csl: https://raw.githubusercontent.com/citation-style-language/styles/master/biomed-central.csl
+csl: biomed-central.csl
 ---
 
 <!-- VirusSilencing  Folder -->
 
 ```{r, include=FALSE}
+knitr::opts_chunk$set(warning = FALSE, message = FALSE)
 #options(scipen=999) ; options(scipen=0)
 library(ggplot2, quietly = F)
 library(plyr, quietly = F)
@@ -56,24 +57,6 @@ The comparison focuses on HC-Pro, a viral protein that suppresses antiviral RNA 
 
 The practical uses **TuMV-GFP (TuGFP)**, a wild-type-like construct associated with clear systemic symptoms, and **TuMV-GFP-AS9 (AS9)**, an attenuated derivative. As described in the laboratory handout, AS9 carries an alanine-scanning substitution in HC-Pro, replacing EDR with AAA. It produces milder symptoms while retaining systemic infection capacity, making it a candidate protector. Its protective effect against a later TuGFP challenge remains the experimental question.
 
-## The GFP-expressing 16c reference line
-
-The *N. benthamiana* **16c line** is a stable transgenic plant line carrying a GFP expression cassette in its nuclear genome. GFP production therefore does not require TuMV infection. In the TuGFP and AS9 constructs, by comparison, GFP is encoded by the viral genome and expressed during infection. The same fluorescent reporter consequently has different biological meanings: host transgene expression in 16c and virus-associated expression in TuMV-infected plants [@himber2003transitivity].
-
-<div style="text-align: center;">
-<figure>
-<img src="16c_Nb_Line.png"
-alt="Nicotiana benthamiana 16c leaf under visible light on the left and fluorescence illumination on the right, with green fluorescence especially apparent along the veins."
-style="width: 100%; height: auto;">
-<figcaption style="margin-top: 10px;"><strong>GFP fluorescence in the transgenic <em>Nicotiana benthamiana</em> 16c line.</strong> The leaf is shown under visible light (left) and fluorescence illumination (right). Green fluorescence is especially apparent along the veins, against a reddish leaf background. In this line, GFP originates from a plant transgene; the image illustrates why green fluorescence alone is not evidence of TuMV infection.</figcaption>
-</figure>
-<a name="Nb16c"></a>
-</div>
-
-An uninfected, GFP-expressing 16c plant is a useful **positive fluorescence control**: imaging it alongside the experimental plants under the same illumination and camera settings checks that GFP can be detected independently of viral infection. A non-transgenic, uninfected plant provides the complementary background reference. The 16c line is also widely used to study GFP RNA silencing, so its fluorescence can change when silencing is induced [@himber2003transitivity].
-
-This reference complements the non-viral free-GFP agroinfiltration treatment, which controls for transient reporter delivery. It does not replace matched uninfected controls for biomass comparisons or establish cross-protection. If 16c plants are themselves infected with GFP-expressing TuMV, fluorescence can originate from both the host transgene and the virus and cannot be attributed to viral accumulation alone.
-
 ## Motivation and experimental question
 
 **Does prior infection with AS9 reduce the disease and growth loss associated with a subsequent TuGFP challenge?** Comparing sequential infection with each construct alone will distinguish the growth cost of the candidate protector from the outcome of the challenge treatment.
@@ -85,10 +68,226 @@ This reference complements the non-viral free-GFP agroinfiltration treatment, wh
 | AS9 | Growth and disease effects of the candidate protector alone |
 | AS9 followed by TuGFP | Test of protection against the subsequent challenge |
 
-The experimental design allows 10 days between the initial AS9 or control inoculation and the TuGFP challenge, giving the mild strain time to establish. Three complementary measurements will connect infection to plant performance: GFP fluorescence as a reporter of infection and spread, relative shoot fresh weight as a measure of growth impact, and RT-qPCR targeting TuMV coat-protein RNA, normalized to PP2A, to estimate relative viral accumulation.
+## Representative plants under normal light
+
+<figure>
+<img src="Data2026/RepresentativePlants.jpg" alt="Representative plants under normal light, from left to right: orange-tagged Mock, green-tagged, pink-tagged AS9, and blue-tagged plants." width="100%">
+<figcaption><strong>Normal-light overview of the treatments.</strong> From left to right: Mock (orange tag), Green (green tag), AS9 (pink tag), and Blue (blue tag). The two colour-coded challenge treatments are visibly smaller in this representative photograph.</figcaption>
+</figure>
+
+## UV overview and blue- and green-tagged plants
+
+<figure>
+<img src="Data2026/RepresentativePlantsUV.jpg" alt="UV overview with Mock and AS9 plants above and green- and blue-tagged plants below." width="75%">
+<figcaption><strong>The treatments under UV illumination.</strong> Mock and AS9 are shown above; the green-tagged plant is at the lower left and the blue-tagged plant at the lower right.</figcaption>
+</figure>
+
+| Blue-tagged plant under UV | Green-tagged plant under UV |
+|:--:|:--:|
+| <img src="Data2026/Blue.jpg" alt="UV close-up of the blue-tagged plant, with patchy green fluorescence on leaves against a red background." width="100%"> | <img src="Data2026/Green.jpg" alt="UV close-up of the green-tagged plant, with green fluorescence in younger tissue and a predominantly red larger leaf." width="100%"> |
+
+These close-ups focus on the leaf fluorescence of the blue- and green-tagged plants. They provide qualitative visual context; fluorescence intensity is not quantified from these photographs, and the colour labels do not establish the identities of the two challenge treatments.
+
+The experimental design allows 7 days between the initial AS9 or control inoculation and the TuGFP challenge, giving the mild strain time to establish. Three complementary measurements will connect infection to plant performance: GFP fluorescence as a reporter of infection and spread, relative shoot fresh weight as a measure of growth impact, and RT-qPCR targeting TuMV coat-protein RNA, normalized to PP2A, to estimate relative viral accumulation.
 
 We hypothesize that AS9 pre-infection will preserve biomass after TuGFP challenge compared with TuGFP infection alone, while AS9 alone will impose a smaller growth cost. Assessing biomass alongside fluorescence and viral RNA will help determine whether reduced disease accompanies reduced accumulation. These outcomes need not change proportionally, so fluorescence should be interpreted as an infection reporter rather than a direct measure of symptom severity.
 
-Both constructs express GFP and share the coat-protein target. Consequently, these measurements alone cannot resolve the contributions of protector and challenger in sequentially infected plants. They can establish whether AS9 pre-infection improves the overall disease and growth outcome, but cannot by themselves demonstrate exclusion of TuGFP or identify the mechanism of protection. The practical thus connects viral genetics, infection history and plant performance while keeping the proposed protective benefit open to experimental evaluation.
+# Relative fresh weight
+
+All 96 individual plant measurements are analysed by construct, irrespective of Group: 24 Mock, 24 AS9, 28 Blue and 20 Green plants. This analysis treats each measured plant as independent and does not model group effects. Relative fresh weight is divided by the mean fresh weight of all Mock plants and is dimensionless. Green and Blue retain their recorded labels because their construct identities have not yet been confirmed. Provisional measurements and questions in the source workbook remain unresolved.
+
+```{r fw-data}
+TuMV_FW <- read.csv("Data2026/FW_measurements_long.csv")
+TuMV_FW$Construct <- factor(TuMV_FW$Construct,
+                            levels = c("Mock", "AS9", "Blue", "Green"))
+TuMV_FW$Group <- factor(TuMV_FW$Group)
+stopifnot(!anyNA(TuMV_FW), all(is.finite(TuMV_FW$FW.g.)),
+          all(TuMV_FW$FW.g. > 0))
+
+mock_mean <- mean(subset(TuMV_FW, Construct == "Mock")$FW.g.)
+TuMV_FW$Relative_Weight <- TuMV_FW$FW.g. / mock_mean
+
+fw_summary <- do.call(rbind, lapply(levels(TuMV_FW$Construct), function(x) {
+  values <- subset(TuMV_FW, Construct == x)$Relative_Weight
+  summary <- ggpubr::mean_sd(values)
+  data.frame(Construct = x, n_plants = length(values),
+             Mean = summary$y, SD = summary$ymax - summary$y)
+}))
+knitr::kable(fw_summary, digits = 3,
+             caption = "Relative fresh weight: mean and SD across individual plants.")
+```
+
+## Normality and variance checks
+
+Shapiro–Wilk tests assess model residual normality, and median-centred Levene tests assess variance differences among constructs. Both the untransformed and log-transformed diagnostic models compare constructs using all individual plant measurements, without a Group term. A p-value below 0.05 indicates evidence against the assumption being tested; a non-significant result does not prove that an assumption holds. The table shows whether log transformation improves these diagnostics. Statistical comparisons below use the non-parametric Kruskal–Wallis and Dunn tests on untransformed fresh weights; the diagnostic models do not supply their p-values or significance letters. The plots remain on the original relative-weight scale, with mean ± SD shown as descriptive summaries.
+
+```{r fw-diagnostics}
+fw_raw_diagnostic <- lm(Relative_Weight ~ Construct, data = TuMV_FW)
+fw_log_diagnostic <- lm(log(Relative_Weight) ~ Construct, data = TuMV_FW)
+fw_diagnostics <- do.call(rbind, lapply(
+  list(Untransformed = fw_raw_diagnostic, Log = fw_log_diagnostic), function(model) {
+    normality <- shapiro.test(residuals(model))
+    variance <- car::leveneTest(residuals(model), TuMV_FW$Construct,
+                                center = median)
+    data.frame(Shapiro_W = unname(normality$statistic),
+               Shapiro_p = normality$p.value,
+               Levene_F = variance[1, "F value"],
+               Levene_p = variance[1, "Pr(>F)"])
+  }))
+fw_diagnostics_display <- fw_diagnostics
+fw_diagnostics_display$Shapiro_p <- format.pval(fw_diagnostics$Shapiro_p,
+                                               digits = 3, eps = 0.0001)
+fw_diagnostics_display$Levene_p <- format.pval(fw_diagnostics$Levene_p,
+                                              digits = 3, eps = 0.0001)
+knitr::kable(fw_diagnostics_display, digits = 4, row.names = TRUE)
+```
+
+```{r fw-diagnostic-interpretation, echo=FALSE, results='asis'}
+if (fw_diagnostics["Log", "Shapiro_p"] < 0.05 &&
+    fw_diagnostics["Log", "Levene_p"] >= 0.05) {
+  cat("Log transformation removes the detected variance difference (Levene p = ",
+      format.pval(fw_diagnostics["Log", "Levene_p"], digits = 3),
+      "), but residuals still depart from normality (Shapiro–Wilk p = ",
+      format.pval(fw_diagnostics["Log", "Shapiro_p"], digits = 3))
+}
+```
+
+## Kruskal–Wallis and Dunn post-hoc comparisons
+
+The global Kruskal–Wallis test compares all individual plants by Construct, irrespective of Group. Each group is also analysed separately using the same procedure. Two-sided Dunn tests compare all six treatment pairs, with Holm adjustment within each analysis at α = 0.05. Adjustment is applied separately to the global analysis and to each group's six comparisons; the per-group analyses are exploratory rather than one jointly corrected family across all groups.
+
+These rank tests assess distributional differences. A difference can be interpreted as a location or median shift when distribution shapes are comparable. They retain the assumption of independent observations. Mean ± SD bars remain descriptive; significance letters come from the rank tests, not comparisons of the plotted means. Each per-group plot is normalized to its own Mock mean; this positive rescaling does not change the ranks or test results.
+
+```{r fw-nonparametric-functions, include=FALSE}
+group_names <- c("0" = "Teachers", "1" = "KLT", "2" = "WDF",
+                 "3" = "JS", "4" = "ER", "5" = "MSG")
+colors <- c("Mock" = "#FA9EB4", "AS9" = "#fecf92",
+            "Blue" = "#336B87", "Green" = "#768966")
+
+analyse_fw <- function(data) {
+  data$Relative_Weight <- data$FW.g. /
+    mean(subset(data, Construct == "Mock")$FW.g.)
+  omnibus <- kruskal.test(FW.g. ~ Construct, data = data)
+  posthoc <- as.data.frame(rstatix::dunn_test(
+    data, FW.g. ~ Construct, p.adjust.method = "holm"))
+  letters <- multcompView::multcompLetters(
+    setNames(posthoc$p.adj, paste(posthoc$group1, posthoc$group2, sep = "-")),
+    threshold = 0.05, Letters = base::letters
+  )$Letters
+  summary <- do.call(rbind, lapply(levels(data$Construct), function(x) {
+    values <- subset(data, Construct == x)$Relative_Weight
+    descriptives <- ggpubr::mean_sd(values)
+    data.frame(Construct = x, n_plants = length(values),
+               Mean = descriptives$y, SD = descriptives$ymax - descriptives$y,
+               Median = median(values), IQR = IQR(values),
+               Letters = unname(letters[x]),
+               label_y = max(max(values), mean(values) + sd(values)) +
+                 0.08 * max(data$Relative_Weight))
+  }))
+  list(data = data, omnibus = omnibus, posthoc = posthoc, summary = summary)
+}
+
+plot_fw <- function(result, title, reference) {
+  ggplot(result$data, aes(Construct, Relative_Weight, fill = Construct)) +
+    stat_summary(fun.data = ggpubr::mean_sd, geom = "bar", width = 0.7) +
+    stat_summary(fun.data = ggpubr::mean_sd, geom = "errorbar",
+                 width = 0.2, linewidth = 0.6) +
+    geom_point(position = position_jitter(width = 0.10, height = 0, seed = 2026),
+               size = 2.3, alpha = 0.65, colour = "grey20") +
+    geom_text(data = result$summary,
+              aes(Construct, label_y, label = Letters),
+              inherit.aes = FALSE, vjust = 0, size = 7) +
+    scale_fill_manual(values = colors) +
+    scale_y_continuous(expand = expansion(mult = c(0, 0.15))) +
+    theme_bw(base_size = 19, base_family = "DejaVu Sans") +
+    theme(legend.position = "none", plot.title = element_text(face = "bold"),
+           plot.margin = margin(15, 20, 20, 25)) +
+    labs(title = title,
+         subtitle = paste("Plants per construct:",
+                          paste(result$summary$n_plants, collapse = " / ")),
+         x = NULL, y = paste0("Relative fresh weight\n(mean ± SD; ", reference, " = 1)"))
+}
+
+posthoc_table <- function(result) {
+  table <- result$posthoc[, c("group1", "group2", "n1", "n2", "statistic", "p", "p.adj")]
+  table$p <- format.pval(table$p, digits = 3, eps = 0.0001)
+  table$p.adj <- format.pval(table$p.adj, digits = 3, eps = 0.0001)
+  table
+}
+
+fw_global <- analyse_fw(TuMV_FW)
+fw_groups <- setNames(lapply(names(group_names), function(g) {
+  analyse_fw(subset(TuMV_FW, Group == g))
+}), names(group_names))
+fw_analyses <- c(list(Global = fw_global), setNames(fw_groups,
+  paste0("Group ", names(group_names), " — ", unname(group_names))))
+fw_tests <- do.call(rbind, lapply(names(fw_analyses), function(name) {
+  test <- fw_analyses[[name]]$omnibus
+  data.frame(Analysis = name, H = unname(test$statistic),
+             df = unname(test$parameter),
+             p = format.pval(test$p.value, digits = 3, eps = 0.0001))
+}))
+fw_letter_comparison <- do.call(rbind, lapply(names(fw_analyses), function(name) {
+  result <- fw_analyses[[name]]$summary
+  data.frame(Analysis = name,
+             as.list(setNames(result$Letters, result$Construct)), check.names = FALSE)
+}))
+```
+
+```{r fw-rank-tests}
+knitr::kable(fw_tests, digits = 3,
+             caption = "Kruskal–Wallis tests: global and within each group.")
+knitr::kable(fw_letter_comparison,
+             caption = "Dunn–Holm letters, compared only within each row.")
+knitr::kable(posthoc_table(fw_global), digits = 3,
+             caption = "Global two-sided Dunn comparisons with Holm adjustment.")
+knitr::kable(fw_global$summary[, 1:7], digits = 3,
+             caption = "Global relative fresh weight: descriptive statistics and Dunn–Holm letters.")
+```
+
+Constructs sharing a letter have no statistically detected difference under Dunn's test with Holm adjustment. Constructs with no letter in common differ at adjusted p < 0.05. Shared letters do not establish equivalence. Letters apply within an analysis only; different significance patterns across groups do not themselves establish a Group × Construct interaction.
+
+## Global mean ± SD plot
+
+The bar widths, narrow error bars and `theme_bw()` follow the [single-gene bar plots in TRoV_VT_Supplements](https://github.com/AimerGDiaz/TRoV_VT_Supplements/blob/main/Readme.Rmd). Each point is one plant; bars and error bars use `ggpubr::mean_sd`. Median and IQR are also reported in the tables to accompany the rank-based inference.
+
+```{r fw-plot, echo=FALSE, results='asis'}
+TuMV_FW_plot <- plot_fw(fw_global, "All groups combined", "global Mock")
+dir.create("Figures", showWarnings = FALSE)
+ggsave("Figures/Relative_Fresh_Weight.png", TuMV_FW_plot,
+        width = 8, height = 6.5, dpi = 300, device = ragg::agg_png)
+ggsave("Figures/Relative_Fresh_Weight.pdf", TuMV_FW_plot,
+        width = 8, height = 6.5, device = cairo_pdf)
+cat('<img src="Figures/Relative_Fresh_Weight.png" alt="Global relative fresh weight with Dunn–Holm significance letters" width="100%">\n')
+```
+
+## Per-group analysis
+
+Every plant is retained within its original group. Each plot shows mean ± SD relative to that group's Mock mean, with its own Dunn–Holm letters. Sample counts are given in Mock / AS9 / Blue / Green order. Panels use their own y-axis ranges. Small sample sizes (3–5 plants per construct per group) limit precision and power; absence of significance does not imply absence of an effect.
+
+```{r fw-group-plots, echo=FALSE, results='asis', fig.width=8, fig.height=6.5, out.width="100%", dev='ragg_png'}
+fw_group_plots <- list()
+for (g in names(group_names)) {
+  title <- paste0("Group ", g, " — ", group_names[g])
+  result <- fw_groups[[g]]
+  cat("\n\n### ", title, "\n\n", sep = "")
+  print(knitr::kable(result$summary[, 1:7], digits = 3,
+                     caption = "Relative fresh weight and Dunn–Holm letters."))
+  cat("\n\n")
+  print(knitr::kable(posthoc_table(result), digits = 3,
+                     caption = "Two-sided Dunn comparisons with Holm adjustment."))
+  cat("\n\n")
+  plot <- plot_fw(result, title, "within-group Mock")
+  fw_group_plots[[g]] <- plot
+  stem <- paste0("Figures/Relative_Fresh_Weight_Group_", g)
+  ggsave(paste0(stem, ".png"), plot, width = 8, height = 6.5,
+          dpi = 300, device = ragg::agg_png)
+  ggsave(paste0(stem, ".pdf"), plot, width = 8, height = 6.5,
+          device = cairo_pdf)
+  cat('<img src="', stem, '.png" alt="', title,
+      ': relative fresh weight with Dunn–Holm significance letters" width="100%">\n', sep = "")
+  cat("\n\n")
+}
+```
 
 # References
