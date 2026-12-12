@@ -55,39 +55,20 @@ cor_results <- data.frame(n_treatment_means = nrow(cor_pairs), n_groups = 6,
   Exact_within_group_p = mean(abs(cor_null) >= abs(cor_observed) - 1e-10),
   Permutations = length(cor_null))
 
-# Fit common slopes with separate group intercepts. Show the fitted line
-# averaged equally over groups, with pointwise group-bootstrap confidence bands.
-cor_boot_B <- 1999L
-set.seed(2026)
-cor_boot_draws <- replicate(cor_boot_B, sample(seq_along(cor_indices), replace = TRUE))
-fit_cor_trend <- function(column) {
-  x <- cor_pairs[[column]]
-  y <- cor_pairs$Relative_FW
-  d <- data.frame(x = x, y = y, Group = cor_pairs$Group)
-  model <- lm(y ~ Group + x, data = d)
-  slope <- unname(coef(model)["x"])
-  grid <- seq(min(x), max(x), length.out = 200)
-  boot <- apply(cor_boot_draws, 2, function(draw) {
-    indices <- unlist(cor_indices[draw], use.names = FALSE)
-    xb <- x[indices]; yb <- y[indices]
-    block <- rep(seq_along(draw), each = 3)
-    xc <- xb - ave(xb, block); yc <- yb - ave(yb, block)
-    b <- sum(xc * yc) / sum(xc^2)
-    c(intercept = mean(yb) - b * mean(xb), slope = b)
-  })
-  prediction <- outer(grid, boot["slope", ]) +
-    matrix(boot["intercept", ], nrow = length(grid), ncol = cor_boot_B, byrow = TRUE)
-  interval <- t(apply(prediction, 1, quantile, probs = c(0.025, 0.975)))
-  list(model = model, grid = grid, fit = mean(y) + slope * (grid - mean(x)),
-    lower = interval[,1], upper = interval[,2],
-    slope = slope, slope_CI = quantile(boot["slope", ], c(0.025,0.975)))
-}
-cor_trends <- list(Log2_mean_expression = fit_cor_trend("Log2_Mean_Expression"))
-cor_slopes <- do.call(rbind, lapply(names(cor_trends), function(name) {
-  fit <- cor_trends[[name]]
-  data.frame(Scale = name, Slope = fit$slope,
-    Bootstrap_lower = fit$slope_CI[1], Bootstrap_upper = fit$slope_CI[2], row.names = NULL)
-}))
+# Fit a straight line to the 18 treatment means and calculate its 95% CI.
+cor_model <- lm(Relative_FW ~ Log2_Mean_Expression, data = cor_pairs)
+cor_grid_x <- seq(min(cor_pairs$Log2_Mean_Expression),
+                  max(cor_pairs$Log2_Mean_Expression), length.out = 200)
+cor_prediction <- predict(cor_model,
+  newdata = data.frame(Log2_Mean_Expression = cor_grid_x),
+  interval = "confidence", level = 0.95)
+cor_trends <- list(Log2_mean_expression = list(
+  model = cor_model, grid = cor_grid_x, fit = cor_prediction[, "fit"],
+  lower = cor_prediction[, "lwr"], upper = cor_prediction[, "upr"]))
+cor_slope_CI <- confint(cor_model, "Log2_Mean_Expression")
+cor_slopes <- data.frame(Scale = "Log2_mean_expression",
+  Slope = unname(coef(cor_model)["Log2_Mean_Expression"]),
+  CI_lower = cor_slope_CI[1], CI_upper = cor_slope_CI[2])
 # Display every observed qPCR biological replicate, including Mock.
 # FW coordinates are group-treatment means, not paired individual plants.
 cor_plot_data <- do.call(rbind, lapply(seq_len(nrow(cor_group_map)), function(i) {
@@ -135,6 +116,8 @@ plot_fw_qpcr_correlation <- function() {
     xlab = "log2(TuMV CP relative to PP2A)",
     ylab = "Group-treatment mean relative FW (within-group Mock = 1)",
     main = "All qPCR biological replicates, including Mock")
+    mtext(sprintf("Spearman rho = %.3f (18 treatment means)", cor_rho),
+          side = 3, line = 0.3, cex = 0.85)
   polygon(c(fit$grid, rev(fit$grid)), c(fit$lower, rev(fit$upper)),
     col = adjustcolor("#336B87", alpha.f = 0.18), border = NA)
   lines(fit$grid, fit$fit, col = "#244D63", lwd = 2)

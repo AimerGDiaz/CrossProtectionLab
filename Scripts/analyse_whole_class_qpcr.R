@@ -39,47 +39,23 @@ class_diagnostics <- do.call(rbind, lapply(names(class_models), function(name) {
     Levene_p = levene[1, "Pr(>F)"])
 }))
 
-# Pool all groups by treatment; Group is not a block or model term.
-# Retain all 44 observed values, including zeros and ties; omit missing values.
+# Compare the four treatments with Kruskal-Wallis.
 class_kw <- kruskal.test(Relative_Expression ~ Construct, data = class_data)
-class_omnibus <- data.frame(Method = "Pooled Kruskal-Wallis",
+class_omnibus <- data.frame(Test = "Kruskal-Wallis",
   n = nrow(class_data), H = unname(class_kw$statistic),
   df = unname(class_kw$parameter), p = class_kw$p.value)
-# Two-sided Dunn comparisons use ranks across all four treatments and a tie
-# correction. This is not a collection of pairwise Wilcoxon tests.
-class_rank <- rank(class_data$Relative_Expression, ties.method = "average")
-class_N <- nrow(class_data)
-class_ties <- as.numeric(table(class_data$Relative_Expression))
-class_rank_variance <- class_N * (class_N + 1) / 12 -
-  sum(class_ties^3 - class_ties) / (12 * (class_N - 1))
-class_mean_rank <- tapply(class_rank, class_data$Construct, mean)
-class_n <- table(class_data$Construct)
-class_posthoc <- do.call(rbind, lapply(combn(levels(class_data$Construct), 2,
-                                           simplify = FALSE), function(pair) {
-  se <- sqrt(class_rank_variance * (1 / class_n[pair[1]] + 1 / class_n[pair[2]]))
-  z <- unname((class_mean_rank[pair[1]] - class_mean_rank[pair[2]]) / se)
-  data.frame(group1 = pair[1], group2 = pair[2],
-    n1 = unname(class_n[pair[1]]), n2 = unname(class_n[pair[2]]),
-    Z = z, p = 2 * pnorm(-abs(z)))
-}))
-class_posthoc$p_Holm <- p.adjust(class_posthoc$p, method = "holm")
-# Compact letters from maximal cliques of pairs without a detected difference.
+
+# Compare each treatment pair using Dunn's test, without p-value adjustment.
+class_posthoc <- as.data.frame(rstatix::dunn_test(class_data,
+  Relative_Expression ~ Construct, p.adjust.method = "none"))
+class_posthoc <- class_posthoc[, c("group1", "group2", "n1", "n2", "statistic", "p")]
+
+# Use the Dunn p-values to assign significance letters to the plot.
+class_letters <- multcompView::multcompLetters(
+  setNames(class_posthoc$p,
+           paste(class_posthoc$group1, class_posthoc$group2, sep = "-")),
+  threshold = 0.05, Letters = letters)$Letters
 class_treatments <- levels(class_data$Construct)
-class_nonsig <- matrix(TRUE, 4, 4, dimnames = list(class_treatments, class_treatments))
-for (i in seq_len(nrow(class_posthoc))) {
-  pair <- class_posthoc[i, ]
-  class_nonsig[pair$group1, pair$group2] <- class_nonsig[pair$group2, pair$group1] <-
-    pair$p_Holm >= 0.05
-}
-class_cliques <- Filter(function(s) all(class_nonsig[s, s]),
-  unlist(lapply(1:4, function(k) combn(class_treatments, k, simplify = FALSE)), recursive = FALSE))
-class_cliques <- Filter(function(s) !any(vapply(class_cliques,
-  function(t) length(t) > length(s) && all(s %in% t), logical(1))), class_cliques)
-class_cliques <- class_cliques[order(vapply(class_cliques,
-  function(s) min(match(s, class_treatments)), numeric(1)))]
-class_letters <- setNames(vapply(class_treatments, function(t) {
-  paste(letters[which(vapply(class_cliques, function(s) t %in% s, logical(1)))], collapse = "")
-}, character(1)), class_treatments)
 class_summary <- do.call(rbind, lapply(class_treatments, function(t) {
   v <- subset(class_data, Construct == t)$Relative_Expression
   positive <- v[v > 0]

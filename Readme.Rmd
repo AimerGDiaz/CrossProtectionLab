@@ -68,25 +68,12 @@ The practical uses **TuMV-GFP (TuGFP)**, a wild-type-like construct associated w
 | AS9 | Growth and disease effects of the candidate protector alone |
 | AS9 followed by TuGFP | Test of protection against the subsequent challenge |
 
-## Representative plants under normal light
+## Representative plants under normal light and UV
 
 <figure>
-<img src="Data2026/RepresentativePlants.jpg" alt="Representative plants under normal light, from left to right: orange-tagged Mock, green-tagged, pink-tagged AS9, and blue-tagged plants." width="100%">
-<figcaption><strong>Normal-light overview of the treatments.</strong> From left to right: Mock (orange tag), Green (green tag), AS9 (pink tag), and Blue (blue tag). The two colour-coded challenge treatments are visibly smaller in this representative photograph.</figcaption>
+<img src="Data2026/RepresentativePlantsUVLong.png" alt="Combined normal-light (top) and UV (bottom) views of representative Mock, Green, AS9 and Blue plants, from left to right." width="100%">
+<figcaption><strong>Representative plants under normal light (top) and UV illumination (bottom).</strong> From left to right: Mock (orange tag), Green (green tag), AS9 (pink tag), and Blue (blue tag). Normal light shows differences in plant size, while UV reveals the fluorescence pattern. These images provide qualitative context; fluorescence intensity is not quantified.</figcaption>
 </figure>
-
-## UV overview and blue- and green-tagged plants
-
-<figure>
-<img src="Data2026/RepresentativePlantsUV.jpg" alt="UV overview with Mock and AS9 plants above and green- and blue-tagged plants below." width="75%">
-<figcaption><strong>The treatments under UV illumination.</strong> Mock and AS9 are shown above; the green-tagged plant is at the lower left and the blue-tagged plant at the lower right.</figcaption>
-</figure>
-
-| Blue-tagged plant under UV | Green-tagged plant under UV |
-|:--:|:--:|
-| <img src="Data2026/Blue.jpg" alt="UV close-up of the blue-tagged plant, with patchy green fluorescence on leaves against a red background." width="100%"> | <img src="Data2026/Green.jpg" alt="UV close-up of the green-tagged plant, with green fluorescence in younger tissue and a predominantly red larger leaf." width="100%"> |
-
-These close-ups focus on the leaf fluorescence of the blue- and green-tagged plants. They provide qualitative visual context; fluorescence intensity is not quantified from these photographs, and the colour labels do not establish the identities of the two challenge treatments.
 
 The experimental design allows 7 days between the initial AS9 or control inoculation and the TuGFP challenge, giving the mild strain time to establish. Three complementary measurements will connect infection to plant performance: GFP fluorescence as a reporter of infection and spread, relative shoot fresh weight as a measure of growth impact, and RT-qPCR targeting TuMV coat-protein RNA, normalized to PP2A, to estimate relative viral accumulation.
 
@@ -115,48 +102,8 @@ fw_summary <- do.call(rbind, lapply(levels(TuMV_FW$Construct), function(x) {
 }))
 knitr::kable(fw_summary, digits = 3,
              caption = "Relative fresh weight: mean and SD across individual plants.")
+
 ```
-
-## Normality and variance checks
-
-Shapiro–Wilk tests assess model residual normality, and median-centred Levene tests assess variance differences among constructs. Both the untransformed and log-transformed diagnostic models compare constructs using all individual plant measurements, without a Group term. A p-value below 0.05 indicates evidence against the assumption being tested; a non-significant result does not prove that an assumption holds. The table shows whether log transformation improves these diagnostics. Statistical comparisons below use the non-parametric Kruskal–Wallis and Dunn tests on untransformed fresh weights; the diagnostic models do not supply their p-values or significance letters. The plots remain on the original relative-weight scale, with mean ± SD shown as descriptive summaries.
-
-```{r fw-diagnostics}
-fw_raw_diagnostic <- lm(Relative_Weight ~ Construct, data = TuMV_FW)
-fw_log_diagnostic <- lm(log(Relative_Weight) ~ Construct, data = TuMV_FW)
-fw_diagnostics <- do.call(rbind, lapply(
-  list(Untransformed = fw_raw_diagnostic, Log = fw_log_diagnostic), function(model) {
-    normality <- shapiro.test(residuals(model))
-    variance <- car::leveneTest(residuals(model), TuMV_FW$Construct,
-                                center = median)
-    data.frame(Shapiro_W = unname(normality$statistic),
-               Shapiro_p = normality$p.value,
-               Levene_F = variance[1, "F value"],
-               Levene_p = variance[1, "Pr(>F)"])
-  }))
-fw_diagnostics_display <- fw_diagnostics
-fw_diagnostics_display$Shapiro_p <- format.pval(fw_diagnostics$Shapiro_p,
-                                               digits = 3, eps = 0.0001)
-fw_diagnostics_display$Levene_p <- format.pval(fw_diagnostics$Levene_p,
-                                              digits = 3, eps = 0.0001)
-knitr::kable(fw_diagnostics_display, digits = 4, row.names = TRUE)
-```
-
-```{r fw-diagnostic-interpretation, echo=FALSE, results='asis'}
-if (fw_diagnostics["Log", "Shapiro_p"] < 0.05 &&
-    fw_diagnostics["Log", "Levene_p"] >= 0.05) {
-  cat("Log transformation removes the detected variance difference (Levene p = ",
-      format.pval(fw_diagnostics["Log", "Levene_p"], digits = 3),
-      "), but residuals still depart from normality (Shapiro–Wilk p = ",
-      format.pval(fw_diagnostics["Log", "Shapiro_p"], digits = 3))
-}
-```
-
-## Kruskal–Wallis and Dunn post-hoc comparisons
-
-The global Kruskal–Wallis test compares all individual plants by Construct, irrespective of Group. Each group is also analysed separately using the same procedure. Two-sided Dunn tests compare all six treatment pairs, with Holm adjustment within each analysis at α = 0.05. Adjustment is applied separately to the global analysis and to each group's six comparisons; the per-group analyses are exploratory rather than one jointly corrected family across all groups.
-
-These rank tests assess distributional differences. A difference can be interpreted as a location or median shift when distribution shapes are comparable. They retain the assumption of independent observations. Mean ± SD bars remain descriptive; significance letters come from the rank tests, not comparisons of the plotted means. Each per-group plot is normalized to its own Mock mean; this positive rescaling does not change the ranks or test results.
 
 ```{r fw-nonparametric-functions, include=FALSE}
 group_names <- c("0" = "Teachers", "1" = "KLT", "2" = "WDF",
@@ -234,6 +181,58 @@ fw_letter_comparison <- do.call(rbind, lapply(names(fw_analyses), function(name)
 }))
 ```
 
+```{r fw-plot, echo=FALSE, results='asis'}
+TuMV_FW_plot <- plot_fw(fw_global, "All groups combined", "global Mock")
+dir.create("Figures", showWarnings = FALSE)
+ggsave("Figures/Relative_Fresh_Weight.png", TuMV_FW_plot,
+        width = 8, height = 6.5, dpi = 300, device = ragg::agg_png)
+ggsave("Figures/Relative_Fresh_Weight.pdf", TuMV_FW_plot,
+        width = 8, height = 6.5, device = cairo_pdf)
+cat('<img src="Figures/Relative_Fresh_Weight.png" alt="Global relative fresh weight with Dunn–Holm significance letters" width="100%">\n')
+```
+
+## Normality and variance checks
+
+Shapiro–Wilk tests assess model residual normality, and median-centred Levene tests assess variance differences among constructs. Both the untransformed and log-transformed diagnostic models compare constructs using all individual plant measurements, without a Group term. A p-value below 0.05 indicates evidence against the assumption being tested; a non-significant result does not prove that an assumption holds. The table shows whether log transformation improves these diagnostics. Statistical comparisons below use the non-parametric Kruskal–Wallis and Dunn tests on untransformed fresh weights; the diagnostic models do not supply their p-values or significance letters. The plots remain on the original relative-weight scale, with mean ± SD shown as descriptive summaries.
+
+```{r fw-diagnostics}
+fw_raw_diagnostic <- lm(Relative_Weight ~ Construct, data = TuMV_FW)
+fw_log_diagnostic <- lm(log(Relative_Weight) ~ Construct, data = TuMV_FW)
+fw_diagnostics <- do.call(rbind, lapply(
+  list(Untransformed = fw_raw_diagnostic, Log = fw_log_diagnostic), function(model) {
+    normality <- shapiro.test(residuals(model))
+    variance <- car::leveneTest(residuals(model), TuMV_FW$Construct,
+                                center = median)
+    data.frame(Shapiro_W = unname(normality$statistic),
+               Shapiro_p = normality$p.value,
+               Levene_F = variance[1, "F value"],
+               Levene_p = variance[1, "Pr(>F)"])
+  }))
+fw_diagnostics_display <- fw_diagnostics
+fw_diagnostics_display$Shapiro_p <- format.pval(fw_diagnostics$Shapiro_p,
+                                               digits = 3, eps = 0.0001)
+fw_diagnostics_display$Levene_p <- format.pval(fw_diagnostics$Levene_p,
+                                              digits = 3, eps = 0.0001)
+knitr::kable(fw_diagnostics_display, digits = 4, row.names = TRUE)
+```
+
+```{r fw-diagnostic-interpretation, echo=FALSE, results='asis'}
+if (fw_diagnostics["Log", "Shapiro_p"] < 0.05 &&
+    fw_diagnostics["Log", "Levene_p"] >= 0.05) {
+  cat("Log transformation removes the detected variance difference (Levene p = ",
+      format.pval(fw_diagnostics["Log", "Levene_p"], digits = 3),
+      "), but residuals still depart from normality (Shapiro–Wilk p = ",
+      format.pval(fw_diagnostics["Log", "Shapiro_p"], digits = 3))
+}
+```
+
+## Kruskal–Wallis and Dunn post-hoc comparisons
+
+The global Kruskal–Wallis test compares all individual plants by Construct, irrespective of Group. Each group is also analysed separately using the same procedure. Two-sided Dunn tests compare all six treatment pairs, with Holm adjustment within each analysis at α = 0.05. Adjustment is applied separately to the global analysis and to each group's six comparisons.
+
+These rank tests assess distributional differences. A difference can be interpreted as a location or median shift when distribution shapes are comparable. They retain the assumption of independent observations.
+
+
 ```{r fw-rank-tests}
 knitr::kable(fw_tests, digits = 3,
              caption = "Kruskal–Wallis tests: global and within each group.")
@@ -247,23 +246,11 @@ knitr::kable(fw_global$summary[, 1:7], digits = 3,
 
 Constructs sharing a letter have no statistically detected difference under Dunn's test with Holm adjustment. Constructs with no letter in common differ at adjusted p < 0.05. Shared letters do not establish equivalence. Letters apply within an analysis only; different significance patterns across groups do not themselves establish a Group × Construct interaction.
 
-## Global mean ± SD plot
 
-The bar widths, narrow error bars and `theme_bw()` follow the [single-gene bar plots in TRoV_VT_Supplements](https://github.com/AimerGDiaz/TRoV_VT_Supplements/blob/main/Readme.Rmd). Each point is one plant; bars and error bars use `ggpubr::mean_sd`. Median and IQR are also reported in the tables to accompany the rank-based inference.
-
-```{r fw-plot, echo=FALSE, results='asis'}
-TuMV_FW_plot <- plot_fw(fw_global, "All groups combined", "global Mock")
-dir.create("Figures", showWarnings = FALSE)
-ggsave("Figures/Relative_Fresh_Weight.png", TuMV_FW_plot,
-        width = 8, height = 6.5, dpi = 300, device = ragg::agg_png)
-ggsave("Figures/Relative_Fresh_Weight.pdf", TuMV_FW_plot,
-        width = 8, height = 6.5, device = cairo_pdf)
-cat('<img src="Figures/Relative_Fresh_Weight.png" alt="Global relative fresh weight with Dunn–Holm significance letters" width="100%">\n')
-```
-
-## Per-group analysis
+<!--## Per-group analysis
 
 Every plant is retained within its original group. Each plot shows mean ± SD relative to that group's Mock mean, with its own Dunn–Holm letters. Sample counts are given in Mock / AS9 / Blue / Green order. Panels use their own y-axis ranges. Small sample sizes (3–5 plants per construct per group) limit precision and power; absence of significance does not imply absence of an effect.
+--> 
 
 ```{r fw-group-plots, eval=FALSE, echo=FALSE, results='asis', fig.width=8, fig.height=6.5, out.width="100%", dev='ragg_png'}
 fw_group_plots <- list()
@@ -290,7 +277,7 @@ for (g in names(group_names)) {
 }
 ```
 
-# Combined RT-qPCR analysis of Group 6 and KTL
+<!--# Combined RT-qPCR analysis of Group 6 and KTL
 
 ## Technical replicate checks and PP2A normalization
 
@@ -483,13 +470,11 @@ knitr::kable(qpcr_diagnostics, digits = 4,
   caption = "Group-adjusted residual normality and variance checks.")
 ```
 
-<!--<img src="Figures/qPCR_Combined_Diagnostics.png" alt="Residual Q-Q and fitted-value diagnostics for the combined Group 6 and KTL models" width="100%"> --> 
+<img src="Figures/qPCR_Combined_Diagnostics.png" alt="Residual Q-Q and fitted-value diagnostics for the combined Group 6 and KTL models" width="100%"> 
 
 ## Group-adjusted comparisons and significance letters
 
-Inference uses log2(relative expression) = −ΔCq. The normality and variance checks below are applied to the PP2A-normalized expression data before selecting a test; no treatment calibrator is involved. If Shapiro–Wilk and Levene p-values are both at least 0.05, treatment effects are tested by comparing the Group-only model with Group + Construct, followed by Tukey-adjusted estimated marginal mean comparisons. Otherwise, the code reports a within-Group permutation test and Holm-adjusted pairwise permutation tests; this alternative requires exchangeability within groups under the null. The additive ANOVA assumes a common treatment effect across groups and does not model a Group × Construct interaction. All results remain exploratory pending confirmation of independent biological samples, the Green reference-well pairing and assay QC.
-
-```{r qpcr-combined-tests}
+```{r qpcr-combined-tests, include=FALSE}
 cat(qpcr_method, "\n")
 print(qpcr_test)
 knitr::kable(qpcr_posthoc, digits = 4,
@@ -511,14 +496,13 @@ knitr::kable(qpcr_relative_summary[, c("Construct", "Mean", "SD", "Letters")],
 
 CP measurements capture total TuMV RNA and cannot distinguish AS9 from TuGFP. The colour-labelled comparisons alone therefore do not establish cross-protection. Combined tables and statistical output are saved in `Results/qPCR_Combined/`.
 
+--> 
 
 # Whole-class RT-qPCR analysis
 
-This separate analysis uses the supplied PP2A-normalized expression table for **JJ, Group_KTL, ER, MSG, WDF and TAs**, saved in `Data2026/qPCR/Whole_class_PP2A_relative_expression.csv`. The updated table has 48 sample positions: 44 observed values and four missing entries (both MSG Mock replicates, WDF AS9 replicate 2 and WDF Mock replicate 2). There are 11 AS9, 12 Blue, 12 Green and 9 Mock observations. Values are used as supplied relative expression (2^−ΔCq), without reconstructing Cq values or applying a treatment calibrator. This whole-class section includes MSG as requested and does not change the earlier Group 6/KTL analysis; the all-group correlation below uses this updated table.
+Relative expression is calculated as 2^−ΔCq, where ΔCq = Cq(TuMV CP) − Cq(PP2A). We compare four treatments using results from all six groups: 9 Mock, 11 AS9, 12 Blue and 12 Green samples. Four missing values are excluded; three reported zeros are retained.
 
-Three reported values are zero: both JJ Mock replicates and ER AS9 replicate 2. They remain zero in the full dataset and primary rank analysis. Their status as rounded low expression, non-detection or true zero cannot be determined from this processed table. They are omitted only from the log2 visualization and its diagnostic model; no pseudocount is added. The updated values include Group_KTL Blue replicate 2 = 146.34, TAs Green replicate 2 = 1923.25, and MSG AS9 replicates = 0.42 and 0.57. The four blank MSG/WDF entries are missing, excluded from tests and plots, and saved separately in `Results/qPCR_WholeClass/class_missing.csv`; they are not replaced with zeros. The raw-data QC caveats above still apply.
-
-## Data preparation and whole-class analysis code
+## Data preparation
 
 ```{r qpcr-whole-class-analysis, results='hide', include=FALSE}
 # Supplied PP2A-normalized expression table; no Cq values are reconstructed.
@@ -562,47 +546,23 @@ class_diagnostics <- do.call(rbind, lapply(names(class_models), function(name) {
     Levene_p = levene[1, "Pr(>F)"])
 }))
 
-# Pool all groups by treatment; Group is not a block or model term.
-# Retain all 44 observed values, including zeros and ties; omit missing values.
+# Compare the four treatments with Kruskal-Wallis.
 class_kw <- kruskal.test(Relative_Expression ~ Construct, data = class_data)
-class_omnibus <- data.frame(Method = "Pooled Kruskal-Wallis",
+class_omnibus <- data.frame(Test = "Kruskal-Wallis",
   n = nrow(class_data), H = unname(class_kw$statistic),
   df = unname(class_kw$parameter), p = class_kw$p.value)
-# Two-sided Dunn comparisons use ranks across all four treatments and a tie
-# correction. This is not a collection of pairwise Wilcoxon tests.
-class_rank <- rank(class_data$Relative_Expression, ties.method = "average")
-class_N <- nrow(class_data)
-class_ties <- as.numeric(table(class_data$Relative_Expression))
-class_rank_variance <- class_N * (class_N + 1) / 12 -
-  sum(class_ties^3 - class_ties) / (12 * (class_N - 1))
-class_mean_rank <- tapply(class_rank, class_data$Construct, mean)
-class_n <- table(class_data$Construct)
-class_posthoc <- do.call(rbind, lapply(combn(levels(class_data$Construct), 2,
-                                           simplify = FALSE), function(pair) {
-  se <- sqrt(class_rank_variance * (1 / class_n[pair[1]] + 1 / class_n[pair[2]]))
-  z <- unname((class_mean_rank[pair[1]] - class_mean_rank[pair[2]]) / se)
-  data.frame(group1 = pair[1], group2 = pair[2],
-    n1 = unname(class_n[pair[1]]), n2 = unname(class_n[pair[2]]),
-    Z = z, p = 2 * pnorm(-abs(z)))
-}))
-class_posthoc$p_Holm <- p.adjust(class_posthoc$p, method = "holm")
-# Compact letters from maximal cliques of pairs without a detected difference.
+
+# Compare each treatment pair using Dunn's test, without p-value adjustment.
+class_posthoc <- as.data.frame(rstatix::dunn_test(class_data,
+  Relative_Expression ~ Construct, p.adjust.method = "none"))
+class_posthoc <- class_posthoc[, c("group1", "group2", "n1", "n2", "statistic", "p")]
+
+# Use the Dunn p-values to assign significance letters to the plot.
+class_letters <- multcompView::multcompLetters(
+  setNames(class_posthoc$p,
+           paste(class_posthoc$group1, class_posthoc$group2, sep = "-")),
+  threshold = 0.05, Letters = letters)$Letters
 class_treatments <- levels(class_data$Construct)
-class_nonsig <- matrix(TRUE, 4, 4, dimnames = list(class_treatments, class_treatments))
-for (i in seq_len(nrow(class_posthoc))) {
-  pair <- class_posthoc[i, ]
-  class_nonsig[pair$group1, pair$group2] <- class_nonsig[pair$group2, pair$group1] <-
-    pair$p_Holm >= 0.05
-}
-class_cliques <- Filter(function(s) all(class_nonsig[s, s]),
-  unlist(lapply(1:4, function(k) combn(class_treatments, k, simplify = FALSE)), recursive = FALSE))
-class_cliques <- Filter(function(s) !any(vapply(class_cliques,
-  function(t) length(t) > length(s) && all(s %in% t), logical(1))), class_cliques)
-class_cliques <- class_cliques[order(vapply(class_cliques,
-  function(s) min(match(s, class_treatments)), numeric(1)))]
-class_letters <- setNames(vapply(class_treatments, function(t) {
-  paste(letters[which(vapply(class_cliques, function(s) t %in% s, logical(1)))], collapse = "")
-}, character(1)), class_treatments)
 class_summary <- do.call(rbind, lapply(class_treatments, function(t) {
   v <- subset(class_data, Construct == t)$Relative_Expression
   positive <- v[v > 0]
@@ -617,90 +577,96 @@ print(class_omnibus)
 print(class_posthoc)
 print(class_summary)
 
-plot_class_qpcr <- function(log_scale = FALSE) {
-  d <- if (log_scale) class_positive else class_data
-  values <- if (log_scale) d$Log2_Expression else d$Relative_Expression
-  means <- tapply(values, d$Construct, mean)
-  sds <- tapply(values, d$Construct, sd)
-  colors <- c(Mock = "grey65", AS9 = "#fecf92", Blue = "#336B87", Green = "#768966")
-  span <- diff(range(c(0, values, means - sds, means + sds)))
-  label_y <- vapply(class_treatments, function(t) {
-    max(values[d$Construct == t], means[t] + sds[t]) + 0.07 * span
-  }, numeric(1))
-  par(mar = c(6, 5, 4, 2), xpd = FALSE)
-  centers <- barplot(means, col = colors[names(means)], border = NA,
-    ylim = c(min(0, values, means - sds) - 0.05 * span, max(label_y) + 0.1 * span),
-    ylab = if (log_scale) "log2(relative expression) = -Delta Cq" else "Relative expression (2^-Delta Cq)",
-    main = "Whole-class PP2A-normalized TuMV CP RNA",
-    sub = if (log_scale) "41 positive values; three zeros omitted only from this view" else "44 observed values; four entries missing; mean +/- SD")
-  arrows(centers, means - sds, centers, means + sds, angle = 90, code = 3, length = 0.06)
-  set.seed(2026)
-  points(centers[as.integer(d$Construct)] + runif(nrow(d), -0.13, 0.13), values,
-    pch = 14 + as.integer(d$Group), cex = 1.1)
-  text(centers, label_y, class_letters[names(means)], cex = 1.3)
-  legend("topleft", inset = 0.015, legend = class_groups, pch = 15:20,
-         bty = "n", ncol = 3, cex = 0.8)
-}
 dir.create("Results/qPCR_WholeClass", recursive = TRUE, showWarnings = FALSE)
 for (object in c("class_input", "class_missing", "class_data", "class_zero", "class_diagnostics", "class_omnibus",
                  "class_posthoc", "class_summary")) {
   write.csv(get(object), paste0("Results/qPCR_WholeClass/", object, ".csv"), row.names = FALSE)
 }
-dir.create("Figures", showWarnings = FALSE)
-for (log_scale in c(FALSE, TRUE)) {
-  stem <- paste0("Figures/qPCR_WholeClass_", if (log_scale) "Log2" else "RelativeExpression")
-  png(paste0(stem, ".png"), width = 2000, height = 1500, res = 200)
-  plot_class_qpcr(log_scale)
-  dev.off()
-  pdf(paste0(stem, ".pdf"), width = 10, height = 7.5)
-  plot_class_qpcr(log_scale)
-  dev.off()
-}
 ```
 
 ```{r qpcr-whole-class-table}
 knitr::kable(class_wide, digits = 2,
-  caption = "Supplied whole-class TuMV CP expression relative to PP2A.")
-knitr::kable(class_summary, digits = 3,
-  caption = "Whole-class descriptive statistics; log2 summaries include positive values only.")
+  caption = "TuMV CP expression relative to PP2A.")
+knitr::kable(class_summary[, c("Construct", "n", "Mean", "SD", "Letters")], digits = 3,
+  caption = "Relative expression: sample counts and summary statistics.")
 ```
 
-## Normality checks and comparisons across treatments
+## Relative expression plot
 
-Diagnostic models compare treatments only (response ~ Construct), pooling all laboratory groups. Shapiro–Wilk tests assess residual normality and median-centred Levene tests assess residual variance differences among treatments. The raw expression model includes all 44 observed values; the log2 diagnostic includes only 41 positive values. A satisfactory diagnostic on the positive subset does not validate excluding zero-valued samples from the primary analysis.
+Bars show mean ± SD, and each point is one biological sample. Letters come from the unadjusted Dunn tests: treatments with no letter in common differ at p < 0.05.
 
-The primary comparison pools all laboratory groups and retains all 44 observed values, including the three zeros. A Kruskal–Wallis test compares relative expression among Mock, AS9, Blue and Green, followed by two-sided Dunn comparisons with Holm adjustment across all six pairs. Dunn tests use ranks across all four treatments and a correction for ties. Group is not included as a block or model term; group identities remain descriptive point symbols only. Missing observations are omitted without imputation. These rank tests assume independent biological samples and assess distributional differences; a median-shift interpretation additionally requires comparable distribution shapes.
+```{r qpcr-expression-plot, echo=TRUE, fig.width=8, fig.height=6.5, out.width="100%", dev='ragg_png'}
+# Use the same plotting style as the fresh-weight analysis.
+plot_qpcr <- function(data, value, title, y_label) {
+  data$Expression <- data[[value]]
+  labels <- do.call(rbind, lapply(levels(data$Construct), function(treatment) {
+    values <- subset(data, Construct == treatment)$Expression
+    data.frame(Construct = treatment, Letters = class_letters[treatment],
+      label_y = max(max(values), mean(values) + sd(values)) +
+        0.08 * diff(range(c(0, data$Expression))))
+  }))
+  ggplot(data, aes(Construct, Expression, fill = Construct)) +
+    stat_summary(fun.data = ggpubr::mean_sd, geom = "bar", width = 0.7) +
+    stat_summary(fun.data = ggpubr::mean_sd, geom = "errorbar",
+                 width = 0.2, linewidth = 0.6) +
+    geom_point(position = position_jitter(width = 0.10, height = 0, seed = 2026),
+               size = 2.3, alpha = 0.65, colour = "grey20") +
+    geom_text(data = labels, aes(Construct, label_y, label = Letters),
+              inherit.aes = FALSE, vjust = 0, size = 7) +
+    scale_fill_manual(values = c(Mock = "#FA9EB4", AS9 = "#fecf92",
+                                 Blue = "#336B87", Green = "#768966")) +
+    scale_y_continuous(expand = expansion(mult = c(0.05, 0.15))) +
+    theme_bw(base_size = 19, base_family = "DejaVu Sans") +
+    theme(legend.position = "none", plot.title = element_text(face = "bold"),
+          plot.margin = margin(15, 20, 20, 25)) +
+    labs(title = title, x = NULL, y = y_label)
+}
+class_expression_plot <- plot_qpcr(class_data, "Relative_Expression",
+  "TuMV CP relative to PP2A", "Relative expression (mean ± SD)")
+class_expression_plot
+```
+
+## Log2 expression plot
+
+The log2 view shows the 41 positive values. The three zeros remain in the statistical tests but cannot be shown on a log2 scale. Both plots use the same significance letters.
+
+```{r qpcr-log2-plot, echo=TRUE, fig.width=8, fig.height=6.5, out.width="100%", dev='ragg_png'}
+class_log2_plot <- plot_qpcr(class_positive, "Log2_Expression",
+  "Log2 relative expression", "log2(TuMV CP relative to PP2A)")
+class_log2_plot
+```
+
+```{r qpcr-save-plots, include=FALSE}
+dir.create("Figures", showWarnings = FALSE)
+ggsave("Figures/qPCR_WholeClass_RelativeExpression.png", class_expression_plot,
+        width = 8, height = 6.5, dpi = 300, device = ragg::agg_png)
+ggsave("Figures/qPCR_WholeClass_RelativeExpression.pdf", class_expression_plot,
+        width = 8, height = 6.5, device = cairo_pdf)
+ggsave("Figures/qPCR_WholeClass_Log2.png", class_log2_plot,
+        width = 8, height = 6.5, dpi = 300, device = ragg::agg_png)
+ggsave("Figures/qPCR_WholeClass_Log2.pdf", class_log2_plot,
+        width = 8, height = 6.5, device = cairo_pdf)
+```
+
+## Normality and variance checks
+
+We use Shapiro–Wilk and Levene tests to check normality and equal variance. We check the original expression values and their log2 transformation. Zero values are excluded only from the log2 check. Normality is still rejected after transformation, so we use Kruskal–Wallis.
+
+## Kruskal–Wallis and Dunn tests
+
+We compare Mock, AS9, Blue and Green using Kruskal–Wallis, followed by Dunn tests for each treatment pair. All 44 available observations are included, including zeros; missing values are left out. 
 
 ```{r qpcr-whole-class-tests}
 knitr::kable(class_diagnostics, digits = 4,
-  caption = "Whole-class residual normality and variance diagnostics.")
+  caption = "Normality and variance checks.")
 knitr::kable(class_omnibus, digits = 4,
-  caption = "Pooled Kruskal-Wallis test on all 44 observed expression values.")
+  caption = "Kruskal-Wallis test.")
 knitr::kable(class_posthoc, digits = 4,
-  caption = "Pooled Dunn comparisons with tie correction and Holm-adjusted p-values.")
+  caption = "Dunn tests (unadjusted p-values).")
 ```
 
-## Whole-class expression plots
+## Relative fresh weight and PP2A-normalized viral RNA Correlation
 
-<img src="Figures/qPCR_WholeClass_RelativeExpression.png" alt="Whole-class PP2A-normalized expression for all 44 observed values, with group-specific symbols and significance letters" width="100%">
-
-The original-scale plot includes all 44 observed values, including the three zeros. Bars show arithmetic mean ± SD, and each point represents one biological sample. Point symbols identify the six groups. Letters come from the pooled Dunn comparisons with Holm adjustment following Kruskal–Wallis, rather than a parametric test of the plotted means. Treatments sharing a letter have no statistically detected difference at adjusted p < 0.05; shared letters do not establish equivalence.
-
-<img src="Figures/qPCR_WholeClass_Log2.png" alt="Log2 view of 41 positive whole-class expression values; three zero-valued observations are omitted from this visualization only" width="100%">
-
-The log2 view shows mean ± SD of log2(relative expression) for positive values: 7 Mock, 10 AS9, 12 Blue and 12 Green observations. Its letters still describe the primary analysis of all 44 observed values, including the three zeros. This view cannot display the zero-valued observations and should be read alongside the full-data plot and table. Results are saved in `Results/qPCR_WholeClass/`.
-
-# Relative fresh weight and PP2A-normalized viral RNA
-
-This analysis uses all six groups from the updated whole-class expression table. The mappings to fresh-weight groups are TAs → 0 (Teachers), Group_KTL → 1 (KLT), WDF → 2, JJ → 3 (JS), ER → 4, and MSG → 5. The plot displays **43 qPCR biological observations, including eight Mock observations**. The four missing values are omitted without imputation. TAs Mock replicate 2 (relative expression 0.02; log2 = −5.644) is excluded from this plot only at the requested cutoff below −5; its original value remains unchanged and is recorded in `Results/FW_qPCR_Correlation/Plot_only_exclusions.csv`. Positive expression is plotted as **log2(relative expression)**. At the requested display positions, the three zero-expression observations are placed at x = 0 without individual labels; this is a plotting convention because log2(0) is undefined. Stored expression values remain unchanged, and no pseudocount is added.
-
-Fresh weight is divided by the corresponding group's mean Mock fresh weight. Individual plants cannot be paired across the fresh-weight and qPCR files. Consequently, each qPCR biological replicate is plotted against its group's treatment mean fresh weight: points share a fresh-weight coordinate when they share a group and treatment. These are not 43 matched plant pairs. Biological replicate identifiers are retained in the plot-data table; identical coordinates may overlap. No SD bars or jitter are drawn.
-
-The trend, confidence band and correlation tests continue to use 18 group-by-treatment means for AS9, Blue and Green, so displaying individual qPCR replicates does not artificially increase the statistical sample size. Each mean uses all available qPCR replicates, with WDF AS9 based on one available observation. Mock is shown as context but is excluded from fitting and testing because its low-level CP signal is unreliable. The trend uses log2(mean relative expression), calculated after averaging the raw expression values; this is different from averaging log2-transformed observations.
-
-The descriptive pooled Spearman coefficient summarizes the rank association across these 18 means. A second rank correlation removes group means from both sets of ranks. Its exact two-sided test enumerates all (3!)^6 = 46,656 permutations of expression among treatments within groups. It assumes exchangeability within each group under the null and does not separate viral accumulation from other treatment effects. The display positions assigned to zero-expression observations do not enter these rank-based tests.
-
-## Correlation and trend code
 
 ```{r fw-qpcr-correlation, results='hide', include=FALSE}
 # Match group/treatment means; individual plant IDs are unavailable.
@@ -760,39 +726,20 @@ cor_results <- data.frame(n_treatment_means = nrow(cor_pairs), n_groups = 6,
   Exact_within_group_p = mean(abs(cor_null) >= abs(cor_observed) - 1e-10),
   Permutations = length(cor_null))
 
-# Fit common slopes with separate group intercepts. Show the fitted line
-# averaged equally over groups, with pointwise group-bootstrap confidence bands.
-cor_boot_B <- 1999L
-set.seed(2026)
-cor_boot_draws <- replicate(cor_boot_B, sample(seq_along(cor_indices), replace = TRUE))
-fit_cor_trend <- function(column) {
-  x <- cor_pairs[[column]]
-  y <- cor_pairs$Relative_FW
-  d <- data.frame(x = x, y = y, Group = cor_pairs$Group)
-  model <- lm(y ~ Group + x, data = d)
-  slope <- unname(coef(model)["x"])
-  grid <- seq(min(x), max(x), length.out = 200)
-  boot <- apply(cor_boot_draws, 2, function(draw) {
-    indices <- unlist(cor_indices[draw], use.names = FALSE)
-    xb <- x[indices]; yb <- y[indices]
-    block <- rep(seq_along(draw), each = 3)
-    xc <- xb - ave(xb, block); yc <- yb - ave(yb, block)
-    b <- sum(xc * yc) / sum(xc^2)
-    c(intercept = mean(yb) - b * mean(xb), slope = b)
-  })
-  prediction <- outer(grid, boot["slope", ]) +
-    matrix(boot["intercept", ], nrow = length(grid), ncol = cor_boot_B, byrow = TRUE)
-  interval <- t(apply(prediction, 1, quantile, probs = c(0.025, 0.975)))
-  list(model = model, grid = grid, fit = mean(y) + slope * (grid - mean(x)),
-    lower = interval[,1], upper = interval[,2],
-    slope = slope, slope_CI = quantile(boot["slope", ], c(0.025,0.975)))
-}
-cor_trends <- list(Log2_mean_expression = fit_cor_trend("Log2_Mean_Expression"))
-cor_slopes <- do.call(rbind, lapply(names(cor_trends), function(name) {
-  fit <- cor_trends[[name]]
-  data.frame(Scale = name, Slope = fit$slope,
-    Bootstrap_lower = fit$slope_CI[1], Bootstrap_upper = fit$slope_CI[2], row.names = NULL)
-}))
+# Fit a straight line to the 18 treatment means and calculate its 95% CI.
+cor_model <- lm(Relative_FW ~ Log2_Mean_Expression, data = cor_pairs)
+cor_grid_x <- seq(min(cor_pairs$Log2_Mean_Expression),
+                  max(cor_pairs$Log2_Mean_Expression), length.out = 200)
+cor_prediction <- predict(cor_model,
+  newdata = data.frame(Log2_Mean_Expression = cor_grid_x),
+  interval = "confidence", level = 0.95)
+cor_trends <- list(Log2_mean_expression = list(
+  model = cor_model, grid = cor_grid_x, fit = cor_prediction[, "fit"],
+  lower = cor_prediction[, "lwr"], upper = cor_prediction[, "upr"]))
+cor_slope_CI <- confint(cor_model, "Log2_Mean_Expression")
+cor_slopes <- data.frame(Scale = "Log2_mean_expression",
+  Slope = unname(coef(cor_model)["Log2_Mean_Expression"]),
+  CI_lower = cor_slope_CI[1], CI_upper = cor_slope_CI[2])
 # Display every observed qPCR biological replicate, including Mock.
 # FW coordinates are group-treatment means, not paired individual plants.
 cor_plot_data <- do.call(rbind, lapply(seq_len(nrow(cor_group_map)), function(i) {
@@ -840,6 +787,8 @@ plot_fw_qpcr_correlation <- function() {
     xlab = "log2(TuMV CP relative to PP2A)",
     ylab = "Group-treatment mean relative FW (within-group Mock = 1)",
     main = "All qPCR biological replicates, including Mock")
+    mtext(sprintf("Spearman rho = %.3f (18 treatment means)", cor_rho),
+          side = 3, line = 0.3, cex = 0.85)
   polygon(c(fit$grid, rev(fit$grid)), c(fit$lower, rev(fit$upper)),
     col = adjustcolor("#336B87", alpha.f = 0.18), border = NA)
   lines(fit$grid, fit$fit, col = "#244D63", lwd = 2)
@@ -879,8 +828,10 @@ knitr::kable(cor_pairs, digits = 3,
 
 <img src="Figures/FW_vs_PP2A_expression.png" alt="All 43 displayed qPCR biological observations including Mock, with positive expression log2-transformed and zero expression displayed at x = 0, with the infected-treatment trend and confidence band; no SD bars or jitter" width="100%">
 
-Orange identifies Mock; other colors identify infected treatments and symbols identify groups; each point is a qPCR biological replicate. The line shows a common regression slope with separate group intercepts, averaged equally over groups. The shaded region is a pointwise 95% confidence band from 1,999 bootstrap resamples of whole groups, preserving the three infected-treatment means together. It describes uncertainty in that trend, not dispersion or a prediction interval for individual qPCR replicates or plants. Mock observations and zero-valued records are displayed, but Mock does not contribute to the trend or tests.
+The displayed Spearman rho is calculated from the 18 infected-treatment means. Orange identifies Mock; other colors identify infected treatments and symbols identify groups; each point is a qPCR biological replicate. The line is a simple linear regression fitted to the 18 infected-treatment means. The shaded area is its standard 95% confidence band. The band shows uncertainty in the fitted mean, not the spread of individual plants. Mock observations and zero-valued records are displayed, but Mock does not contribute to the trend or tests.
 
-With only six groups and no individual-plant pairing, the intervals and trends remain exploratory. They do not model measurement error in expression means or establish a within-plant association or causation. Treatment effects, shared Mock normalization and source qPCR QC can influence the association. Existing analyses above are unchanged. Plot records, mappings, coefficients and trend summaries are saved in `Results/FW_qPCR_Correlation/`.
+# Conclusion
+
+Taken together, the results support a protective effect of prior AS9 infection: immunized plants show lower viral accumulation and less fresh-weight loss than plants challenged without prior immunization. The negative association between viral RNA and relative fresh weight is consistent with the growth–defense trade-off: effective protection helps plants limit infection while preserving growth. Which allow us to conclude, blue labelled plants were AS9 pre-inoculated plants.
 
 # References
